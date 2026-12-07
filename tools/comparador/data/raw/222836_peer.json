@@ -1,0 +1,34 @@
+{
+  "fund_id": "222836",
+  "anbima_class": "Renda Fixa",
+  "metrics": {
+    "anbima_class": "Renda Fixa",
+    "ret_1m_pct": 0.24,
+    "ret_ytd_pct": 9.91,
+    "ret_12m_pct": 11.1486,
+    "sharpe_1y": -1.9514,
+    "volatility_1y": 1.38,
+    "sortino_1y": -2.55,
+    "alpha_1y": -3.02,
+    "beta_1y": 0.01,
+    "correlation_12m": 0.12,
+    "tracking_error_1y": 25.2,
+    "treynor_1y": -325.27,
+    "var_95_21d_pct": 0.2534,
+    "max_drawdown_no_recovery": -0.93,
+    "max_drawdown_with_recovery": -0.27,
+    "pct_months_positive_1y": 91.67,
+    "aum_brl_thousands": 588542,
+    "net_inflow_brl_thousands": -387065,
+    "num_quotaholders": 13255,
+    "last_quote_date": "2026-12-03",
+    "metrics_as_of": "2026-12-01",
+    "data_quality": "ok"
+  },
+  "rank_counts": {
+    "ret_1m": 4831,
+    "ret_ytd": 2877,
+    "ret_12m": 2600,
+    "sharpe": 3367
+  }
+}

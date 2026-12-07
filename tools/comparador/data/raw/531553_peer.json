@@ -1,0 +1,34 @@
+{
+  "fund_id": "531553",
+  "anbima_class": "Renda Fixa",
+  "metrics": {
+    "anbima_class": "Renda Fixa",
+    "ret_1m_pct": 1.22,
+    "ret_ytd_pct": 13.49,
+    "ret_12m_pct": 14.7182,
+    "sharpe_1y": 2.1607,
+    "volatility_1y": 0.2333,
+    "sortino_1y": 5.88,
+    "alpha_1y": 0.63,
+    "beta_1y": 0,
+    "correlation_12m": 0.31,
+    "tracking_error_1y": 25.34,
+    "treynor_1y": 322.78,
+    "var_95_21d_pct": -0.9928,
+    "max_drawdown_no_recovery": 0,
+    "max_drawdown_with_recovery": 0,
+    "pct_months_positive_1y": 100,
+    "aum_brl_thousands": 3715004,
+    "net_inflow_brl_thousands": -979481,
+    "num_quotaholders": 51302,
+    "last_quote_date": "2026-12-03",
+    "metrics_as_of": "2026-12-01",
+    "data_quality": "ok"
+  },
+  "rank_counts": {
+    "ret_1m": 1311,
+    "ret_ytd": 276,
+    "ret_12m": 230,
+    "sharpe": 289
+  }
+}

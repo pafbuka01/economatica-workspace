@@ -28,6 +28,13 @@
     --s6: #008300;
     --b-ibov: #4d5a5b;
     --b-cdi: #93a0a0;
+
+    /* Quartil na categoria: rampa ordinal de um tom só — é ordem, não
+       polaridade, então nada de verde contra vermelho aqui. */
+    --q1: #184f95;
+    --q2: #256abf;
+    --q3: #3987e5;
+    --q4: #86b6ef;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -59,6 +66,11 @@
       --s6: #008300;
       --b-ibov: #b0bcbc;
       --b-cdi: #7d8a8a;
+
+      --q1: #9ec5f4;
+      --q2: #6da7ec;
+      --q3: #3987e5;
+      --q4: #184f95;
     }
   }
 
@@ -90,6 +102,11 @@
     --s6: #008300;
     --b-ibov: #b0bcbc;
     --b-cdi: #7d8a8a;
+
+    --q1: #9ec5f4;
+    --q2: #6da7ec;
+    --q3: #3987e5;
+    --q4: #184f95;
   }
 
   * {
@@ -710,6 +727,73 @@
     flex: none;
   }
 
+  .head-left {
+    display: flex;
+    align-items: center;
+    gap: 8px 14px;
+    flex-wrap: wrap;
+  }
+
+  .segmented.sm button {
+    font-size: 12.5px;
+    padding: 4px 10px;
+  }
+
+  .dot-label {
+    font-size: 11.5px;
+    font-weight: 500;
+    fill: var(--ink);
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 3.5px;
+    stroke-linejoin: round;
+  }
+
+  .axis-title {
+    fill: var(--muted);
+    font-size: 11px;
+  }
+
+  .ref-line {
+    stroke: var(--b-cdi);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+  }
+
+  /* ---------- quartil na categoria ---------- */
+
+  .peer-cell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .peer-lb {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .peer-bar {
+    width: 44px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--surface-2);
+    overflow: hidden;
+    flex: none;
+  }
+
+  .peer-bar span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+  }
+
+  .peer-cell.q1 .peer-bar span { background: var(--q1); }
+  .peer-cell.q2 .peer-bar span { background: var(--q2); }
+  .peer-cell.q3 .peer-bar span { background: var(--q3); }
+  .peer-cell.q4 .peer-bar span { background: var(--q4); }
+
   /* ---------- table ---------- */
 
   .table-scroll {
@@ -909,8 +993,9 @@
       <p class="eyebrow">Base Economatica · Fundos CVM</p>
       <h1>Comparador de fundos</h1>
       <p class="sub">
-        Cotas diárias da base Economatica contra Ibovespa e CDI. Escolha a janela e até seis fundos;
-        retorno, risco e drawdown são recalculados sobre o período selecionado.
+        Cotas diárias da base Economatica contra Ibovespa e CDI. Escolha a janela e até seis fundos:
+        retorno, risco e consistência são recalculados sobre o período, e cada fundo aparece
+        posicionado na própria classe ANBIMA.
       </p>
     </div>
     <div class="stamp">
@@ -969,7 +1054,20 @@
 
   <section class="card">
     <div class="card-head">
-      <h2>Métricas do período</h2>
+      <h2>Risco e retorno</h2>
+      <p>Cada ponto é um ativo: volatilidade no eixo horizontal, retorno anualizado no vertical.</p>
+    </div>
+    <div class="plot" id="plot-scatter">
+      <div class="tip" id="tip-sc"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div class="head-left">
+        <h2>Métricas do período</h2>
+        <div class="segmented sm" id="metric-groups" role="group" aria-label="Conjunto de métricas"></div>
+      </div>
       <p id="table-sub">—</p>
     </div>
     <div class="table-scroll">
@@ -998,14 +1096,34 @@
         diários. Em janelas curtas ele é uma projeção, não um resultado observado.
       </div>
       <div>
-        <h4>Volatilidade e Sharpe</h4>
-        Desvio-padrão dos retornos diários anualizado por <code>√252</code>. O Sharpe usa o CDI do
-        próprio período como taxa livre de risco: <code>(CAGR − CDI)/vol</code>.
+        <h4>Sharpe, Sortino e Calmar</h4>
+        Os três dividem o retorno acima do CDI por uma medida de risco: Sharpe pela volatilidade
+        cheia, Sortino só pela oscilação <em>abaixo</em> do CDI, Calmar pelo drawdown máximo. Calmar
+        fica vazio quando a queda máxima é menor que 0,5% — a razão explodiria sem significar nada.
       </div>
       <div>
-        <h4>Drawdown</h4>
-        Maior queda de pico a vale dentro da janela, sobre a série de cotas. É medida de perda
-        máxima suportada, não de perda esperada.
+        <h4>Contra o Ibovespa</h4>
+        Beta e tracking error vêm de retornos diários; a correlação, de retornos mensais. São as
+        convenções que reproduzem os números do <code>funds_indicators</code>, e há teste no
+        repositório que quebra se elas mudarem. Alfa é o de Jensen, anualizado.
+      </div>
+      <div>
+        <h4>Captura de alta e de baixa</h4>
+        Quanto o fundo rendeu nos dias em que o Ibovespa subiu, sobre o que o índice rendeu nesses
+        mesmos dias — e o mesmo para os dias de queda. Na captura de baixa, menor é melhor, e
+        negativo significa que o fundo subiu enquanto o índice caía.
+      </div>
+      <div>
+        <h4>Drawdown e cauda</h4>
+        Máx DD é a maior queda de pico a vale na janela; DD atual é a distância até o topo hoje; sub
+        água é a maior sequência de pregões abaixo do topo anterior. VaR 95% é a perda diária
+        superada em apenas 5% dos pregões.
+      </div>
+      <div>
+        <h4>Posição na categoria</h4>
+        Percentil do fundo na classe ANBIMA, pelas métricas da própria Economatica: 30 dias lê o
+        retorno de 1 mês, YTD lê YTD, 12 meses lê 12 meses. Em 5 anos fica vazio, porque a base não
+        expõe esse recorte. O universo é de 3,3 mil a 10,5 mil fundos conforme a classe.
       </div>
       <div>
         <h4>Séries</h4>
@@ -1065,6 +1183,7 @@
 
     var state = {
       period: '12m',
+      group: 'retorno',
       funds: [],
       /* fund_id -> slot de cor. O slot é fixo enquanto o fundo estiver na
          seleção: tirar um fundo não pode repintar os que ficaram. */
@@ -1180,7 +1299,67 @@
       return { id: assetId, name: a.name, d: d, v: v, base: v[0] };
     }
 
-    function metrics(s, cdiCagr) {
+    /* Retornos diários do ativo e do comparador nos pregões em que os dois têm
+       cota. Sem o pareamento, beta e tracking error misturariam dias diferentes. */
+    function pairedReturns(a, b) {
+      var mb = {};
+      for (var i = 0; i < b.d.length; i++) mb[b.d[i]] = b.v[i];
+      var ra = [];
+      var rb = [];
+      for (var j = 1; j < a.d.length; j++) {
+        var p = a.d[j - 1];
+        var q = a.d[j];
+        if (mb[p] === undefined || mb[q] === undefined) continue;
+        ra.push(a.v[j] / a.v[j - 1] - 1);
+        rb.push(mb[q] / mb[p] - 1);
+      }
+      return { a: ra, b: rb };
+    }
+
+    /* Retornos mensais, pela última cota de cada mês. */
+    function monthlyReturns(s) {
+      var last = {};
+      var order = [];
+      for (var i = 0; i < s.d.length; i++) {
+        var key = CAL[s.d[i]].slice(0, 7);
+        if (last[key] === undefined) order.push(key);
+        last[key] = s.v[i];
+      }
+      var out = [];
+      for (var j = 1; j < order.length; j++) out.push(last[order[j]] / last[order[j - 1]] - 1);
+      return out;
+    }
+
+    function avg(x) {
+      var t = 0;
+      for (var i = 0; i < x.length; i++) t += x[i];
+      return x.length ? t / x.length : 0;
+    }
+
+    function stdev(x) {
+      if (x.length < 2) return 0;
+      var m = avg(x);
+      var acc = 0;
+      for (var i = 0; i < x.length; i++) acc += (x[i] - m) * (x[i] - m);
+      return Math.sqrt(acc / (x.length - 1));
+    }
+
+    function covar(x, y) {
+      if (x.length < 2) return 0;
+      var mx = avg(x);
+      var my = avg(y);
+      var acc = 0;
+      for (var i = 0; i < x.length; i++) acc += (x[i] - mx) * (y[i] - my);
+      return acc / (x.length - 1);
+    }
+
+    function compound(x) {
+      var f = 1;
+      for (var i = 0; i < x.length; i++) f *= 1 + x[i];
+      return f - 1;
+    }
+
+    function metrics(s, ctx) {
       var n = s.v.length;
       var cum = s.v[n - 1] / s.v[0] - 1;
       var rets = [];
@@ -1188,36 +1367,149 @@
       var k = rets.length;
 
       var cagr = Math.pow(1 + cum, 252 / k) - 1;
+      var vol = stdev(rets) * Math.sqrt(252);
+      var cdiCagr = ctx.cdiCagr;
 
-      var mean = 0;
-      for (var j = 0; j < k; j++) mean += rets[j];
-      mean /= k;
-      var acc = 0;
-      for (var q = 0; q < k; q++) acc += (rets[q] - mean) * (rets[q] - mean);
-      var sd = k > 1 ? Math.sqrt(acc / (k - 1)) : 0;
-      var vol = sd * Math.sqrt(252);
-
+      /* Drawdown: a série inteira, a pior queda, a queda corrente e o maior
+         tempo que o fundo passou abaixo do topo anterior. */
       var peak = s.v[0];
       var maxdd = 0;
       var ddSeries = new Array(n);
+      var under = 0;
+      var longestUnder = 0;
       for (var p = 0; p < n; p++) {
-        if (s.v[p] > peak) peak = s.v[p];
+        if (s.v[p] >= peak) {
+          peak = s.v[p];
+          under = 0;
+        } else {
+          under++;
+          if (under > longestUnder) longestUnder = under;
+        }
         var dd = s.v[p] / peak - 1;
         ddSeries[p] = dd;
         if (dd < maxdd) maxdd = dd;
       }
 
       var sharpe = vol > 1e-9 && cdiCagr !== null ? (cagr - cdiCagr) / vol : null;
+      /* Calmar sobre drawdown ínfimo explode: um fundo de crédito que caiu
+         0,05% viraria Calmar 200. Abaixo de meio ponto a razão não informa. */
+      var calmar = maxdd < -0.005 ? cagr / -maxdd : null;
+
+      /* Sortino: só a oscilação abaixo do CDI entra como risco. */
+      var sortino = null;
+      if (ctx.cdi) {
+        var pc = pairedReturns(s, ctx.cdi);
+        var downsq = [];
+        for (var q = 0; q < pc.a.length; q++) {
+          var ex = pc.a[q] - pc.b[q];
+          downsq.push(ex < 0 ? ex * ex : 0);
+        }
+        var dside = Math.sqrt(avg(downsq)) * Math.sqrt(252);
+        if (dside > 1e-9 && cdiCagr !== null) sortino = (cagr - cdiCagr) / dside;
+      }
+
+      /* Contra o Ibovespa: beta, alfa de Jensen, tracking error e captura.
+         Beta e TE em frequência diária, correlação em mensal — é assim que os
+         números da Economatica fecham. */
+      var beta = null, alpha = null, te = null, info = null;
+      var upCap = null, downCap = null, corr = null;
+      if (ctx.ibov) {
+        var pi = pairedReturns(s, ctx.ibov);
+        if (pi.a.length > 20) {
+          var vb = covar(pi.b, pi.b);
+          if (vb > 1e-12) beta = covar(pi.a, pi.b) / vb;
+          var diff = [], upA = [], upB = [], dnA = [], dnB = [];
+          for (var r = 0; r < pi.a.length; r++) {
+            diff.push(pi.a[r] - pi.b[r]);
+            if (pi.b[r] > 0) {
+              upA.push(pi.a[r]);
+              upB.push(pi.b[r]);
+            } else if (pi.b[r] < 0) {
+              dnA.push(pi.a[r]);
+              dnB.push(pi.b[r]);
+            }
+          }
+          te = stdev(diff) * Math.sqrt(252);
+          if (beta !== null && cdiCagr !== null && ctx.ibovCagr !== null) {
+            alpha = cagr - (cdiCagr + beta * (ctx.ibovCagr - cdiCagr));
+          }
+          if (te > 1e-9 && ctx.ibovCagr !== null) info = (cagr - ctx.ibovCagr) / te;
+          var ub = compound(upB);
+          var db = compound(dnB);
+          if (Math.abs(ub) > 1e-9) upCap = (compound(upA) / ub) * 100;
+          if (Math.abs(db) > 1e-9) downCap = (compound(dnA) / db) * 100;
+        }
+        var ma = monthlyReturns(s);
+        var mi = monthlyReturns(ctx.ibov);
+        var mn = Math.min(ma.length, mi.length);
+        if (mn >= 6) {
+          var xa = ma.slice(ma.length - mn);
+          var xb = mi.slice(mi.length - mn);
+          var den = stdev(xa) * stdev(xb);
+          if (den > 1e-12) corr = covar(xa, xb) / den;
+        }
+      }
+
+      /* Perda de cauda: o pior 5% dos dias, e a média desses dias. */
+      var var95 = null, cvar95 = null;
+      if (k >= 20) {
+        var sorted = rets.slice().sort(function (x, y) {
+          return x - y;
+        });
+        var cut = Math.max(1, Math.floor(sorted.length * 0.05));
+        var95 = sorted[cut - 1] * 100;
+        cvar95 = avg(sorted.slice(0, cut)) * 100;
+      }
+
+      var mrets = monthlyReturns(s);
+      var posM = null;
+      if (mrets.length >= 3) {
+        var pos = 0;
+        for (var t = 0; t < mrets.length; t++) if (mrets[t] > 0) pos++;
+        posM = (pos / mrets.length) * 100;
+      }
 
       return {
         cum: cum * 100,
         cagr: cagr * 100,
         vol: vol * 100,
         sharpe: sharpe,
+        sortino: sortino,
+        calmar: calmar,
+        beta: beta,
+        alpha: alpha === null ? null : alpha * 100,
+        corr: corr,
+        te: te === null ? null : te * 100,
+        info: info,
+        upCap: upCap,
+        downCap: downCap,
+        var95: var95,
+        cvar95: cvar95,
         maxdd: maxdd * 100,
+        curdd: ddSeries[n - 1] * 100,
+        under: longestUnder,
+        posM: posM,
         dd: ddSeries,
         days: n
       };
+    }
+
+    /* ---------------- posição na categoria ---------------- */
+
+    /* A janela do artefato e a métrica do ranking têm de falar do mesmo
+       período: 30 dias lê o retorno de 1 mês, YTD lê YTD, 12 meses lê 12 meses.
+       Em 5 anos não há ranking — a Economatica não expõe filtro de 60 meses,
+       então a coluna fica vazia em vez de mostrar um número de outra janela. */
+    var PEER_BY_PERIOD = { '30d': 'ret_1m', ytd: 'ret_ytd', '12m': 'ret_12m' };
+
+    function peerFor(id, period) {
+      var a = DATA.assets[id];
+      var key = PEER_BY_PERIOD[period];
+      if (!a || !a.top || !key) return null;
+      var top = a.top[key];
+      if (top === undefined || top === null) return null;
+      var n = DATA.peerTotals && DATA.peerTotals[a.cls] ? DATA.peerTotals[a.cls][key] : null;
+      return { cls: a.cls, top: top * 100, n: n, quartile: Math.min(4, Math.floor(top * 4) + 1) };
     }
 
     /* ---------------- selection model ---------------- */
@@ -1225,12 +1517,23 @@
     function activeRows() {
       var period = state.period;
       var cdiSlice = slice('CDI', period);
-      var cdiCagr = null;
-      if (cdiSlice) {
-        var cn = cdiSlice.v.length;
-        var ccum = cdiSlice.v[cn - 1] / cdiSlice.v[0] - 1;
-        cdiCagr = Math.pow(1 + ccum, 252 / (cn - 1)) - 1;
+      var ibovSlice = slice('IBOV', period);
+
+      function cagrOf(sl) {
+        if (!sl || sl.v.length < 2) return null;
+        var cn = sl.v.length;
+        return Math.pow(sl.v[cn - 1] / sl.v[0], 252 / (cn - 1)) - 1;
       }
+      var cdiCagr = cagrOf(cdiSlice);
+
+      /* Os comparadores vão junto para dentro do cálculo: beta, alfa, captura e
+         tracking error não existem sem a série do Ibovespa ao lado. */
+      var ctx = {
+        cdi: cdiSlice,
+        ibov: ibovSlice,
+        cdiCagr: cdiCagr,
+        ibovCagr: cagrOf(ibovSlice)
+      };
 
       /* Um fundo mais novo que a janela entra no gráfico só a partir da própria
          estreia. O retorno dele não cobre o mesmo período dos outros, então a
@@ -1241,13 +1544,14 @@
       state.funds.forEach(function (id) {
         var s = slice(id, period);
         if (!s) return;
-        var m = metrics(s, cdiCagr);
+        var m = metrics(s, ctx);
         rows.push({
           id: id,
           kind: 'fund',
           name: DATA.assets[id].name,
           meta: DATA.assets[id].manager || '',
           since: s.d[0] > winStart ? CAL[s.d[0]] : null,
+          peer: peerFor(id, period),
           color: colorOf(id),
           dash: '',
           s: s,
@@ -1259,7 +1563,7 @@
         if (!state.benches[b.id]) return;
         var s = slice(b.id, period);
         if (!s) return;
-        var m = metrics(s, cdiCagr);
+        var m = metrics(s, ctx);
         rows.push({
           id: b.id,
           kind: 'bench',
@@ -1678,6 +1982,139 @@
       ddEl.appendChild(svg);
     }
 
+    /* ---------------- risco x retorno ---------------- */
+
+    var scEl = document.getElementById('plot-scatter');
+    var scTip = document.getElementById('tip-sc');
+
+    function drawScatter(rows) {
+      var old = scEl.querySelector('svg');
+      if (old) old.remove();
+
+      var w = scEl.clientWidth || 900;
+      var h = Math.max(240, Math.min(360, Math.round(w * 0.34)));
+      var padL = 52;
+      var padR = 24;
+      var padT = 14;
+      var padB = 40;
+
+      var svg = el('svg', {
+        viewBox: '0 0 ' + w + ' ' + h,
+        role: 'img',
+        'aria-label': 'Dispersão de volatilidade contra retorno anualizado dos ativos selecionados'
+      });
+
+      var pts = rows.filter(function (r) {
+        return isFinite(r.m.vol) && isFinite(r.m.cagr);
+      });
+      if (!pts.length) {
+        scEl.appendChild(svg);
+        return;
+      }
+
+      var xs = pts.map(function (r) { return r.m.vol; });
+      var ys = pts.map(function (r) { return r.m.cagr; });
+      var x0 = 0;
+      var x1 = Math.max.apply(null, xs) * 1.15 + 0.5;
+      var ylo = Math.min.apply(null, ys);
+      var yhi = Math.max.apply(null, ys);
+      var ypad = Math.max(1.5, (yhi - ylo) * 0.18);
+      ylo -= ypad;
+      yhi += ypad;
+
+      function X(v) { return padL + (v - x0) / (x1 - x0) * (w - padL - padR); }
+      function Y(v) { return padT + (1 - (v - ylo) / (yhi - ylo)) * (h - padT - padB); }
+
+      niceTicks(ylo, yhi, 4).forEach(function (t) {
+        var y = Y(t);
+        svg.appendChild(el('line', {
+          class: Math.abs(t) < 1e-9 ? 'zeroline' : 'gridline',
+          x1: padL, x2: w - padR, y1: y, y2: y
+        }));
+        var lb = el('text', { class: 'tick', x: padL - 8, y: y + 3.5, 'text-anchor': 'end' });
+        lb.textContent = fmtPlain(t, 0) + '%';
+        svg.appendChild(lb);
+      });
+
+      niceTicks(x0, x1, 5).forEach(function (t) {
+        if (t < x0) return;
+        var x = X(t);
+        svg.appendChild(el('line', { class: 'gridline', x1: x, x2: x, y1: padT, y2: h - padB }));
+        var lb = el('text', { class: 'tick', x: x, y: h - padB + 15, 'text-anchor': 'middle' });
+        lb.textContent = fmtPlain(t, 0) + '%';
+        svg.appendChild(lb);
+      });
+
+      var xt = el('text', { class: 'axis-title', x: (padL + w - padR) / 2, y: h - 6, 'text-anchor': 'middle' });
+      xt.textContent = 'Volatilidade anualizada';
+      svg.appendChild(xt);
+
+      /* Linha do CDI: tudo abaixo dela rendeu menos que o caixa, com risco. */
+      var cdiRow = rows.filter(function (r) { return r.id === 'CDI'; })[0];
+      if (cdiRow) {
+        var yc = Y(cdiRow.m.cagr);
+        if (yc > padT && yc < h - padB) {
+          svg.appendChild(el('line', { class: 'ref-line', x1: padL, x2: w - padR, y1: yc, y2: yc }));
+        }
+      }
+
+      /* Rótulo em todo ponto: a identidade nunca depende só da cor. */
+      pts.forEach(function (r) {
+        var cx = X(r.m.vol);
+        var cy = Y(r.m.cagr);
+        svg.appendChild(el('circle', { cx: cx, cy: cy, r: 6, fill: r.color, stroke: 'var(--surface)', 'stroke-width': 2 }));
+        var right = cx < w - padR - 90;
+        var t = el('text', {
+          class: 'dot-label',
+          x: right ? cx + 11 : cx - 11,
+          y: cy + 4,
+          'text-anchor': right ? 'start' : 'end'
+        });
+        t.textContent = r.name;
+        svg.appendChild(t);
+
+        var hit = el('circle', { cx: cx, cy: cy, r: 16, fill: 'transparent' });
+        hit.style.cursor = 'pointer';
+        hit.addEventListener('pointerenter', function () {
+          scTip.textContent = '';
+          var hd = document.createElement('div');
+          hd.className = 'tip-date';
+          hd.textContent = r.name;
+          scTip.appendChild(hd);
+          [['Retorno a.a.', fmtPct(r.m.cagr, 1)],
+           ['Volatilidade', fmtPlain(r.m.vol, 1) + '%'],
+           ['Sharpe', r.m.sharpe === null ? '—' : fmtPlain(r.m.sharpe, 2)],
+           ['Máx DD', fmtPlain(r.m.maxdd, 1) + '%']].forEach(function (pair) {
+            var row = document.createElement('div');
+            row.className = 'tip-row';
+            var k = document.createElement('span');
+            k.className = 'nm';
+            k.textContent = pair[0];
+            var v = document.createElement('span');
+            v.className = 'val';
+            v.textContent = pair[1];
+            row.appendChild(k);
+            row.appendChild(v);
+            scTip.appendChild(row);
+          });
+          scTip.classList.add('on');
+          var rect = svg.getBoundingClientRect();
+          var scale = rect.width / w;
+          var box = scTip.getBoundingClientRect();
+          var left = cx * scale + 18;
+          if (left + box.width > rect.width) left = cx * scale - box.width - 18;
+          scTip.style.left = Math.max(0, left) + 'px';
+          scTip.style.top = Math.max(0, cy * scale - 20) + 'px';
+        });
+        hit.addEventListener('pointerleave', function () {
+          scTip.classList.remove('on');
+        });
+        svg.appendChild(hit);
+      });
+
+      scEl.appendChild(svg);
+    }
+
     /* ---------------- legend ---------------- */
 
     function drawLegend(rows) {
@@ -1708,26 +2145,128 @@
 
     /* ---------------- table ---------------- */
 
-    var COLS = [
-      { key: 'name', label: 'Fundo', num: false },
-      { key: 'ret', label: 'Retorno', num: true },
-      { key: 'cagr', label: 'CAGR a.a.', num: true },
-      { key: 'vol', label: 'Vol a.a.', num: true },
-      { key: 'sharpe', label: 'Sharpe', num: true },
-      { key: 'maxdd', label: 'Máx DD', num: true },
-      { key: 'pctcdi', label: '% CDI', num: true },
-      { key: 'days', label: 'Pregões', num: true }
+    /* ---------------- tabela ---------------- */
+
+    /* Vinte colunas não cabem numa tela, e empilhar tudo vira planilha. A
+       tabela troca de conjunto: cada grupo responde uma pergunta diferente
+       sobre o mesmo período. */
+    var GROUPS = [
+      { id: 'retorno', label: 'Retorno' },
+      { id: 'risco', label: 'Risco' },
+      { id: 'consistencia', label: 'Consistência' }
     ];
+
+    function col(key, label, get, fmt, opts) {
+      var c = { key: key, label: label, get: get, fmt: fmt, num: true };
+      if (opts) for (var k in opts) c[k] = opts[k];
+      return c;
+    }
+
+    var asPct = function (v) { return fmtPct(v, 1); };
+    var asPlainPct = function (v) { return v === null ? '—' : fmtPlain(v, 1) + '%'; };
+    var asWhole = function (v) { return v === null ? '—' : fmtPlain(v, 0) + '%'; };
+    var asTwo = function (v) { return v === null ? '—' : fmtPlain(v, 2); };
+    var bySign = function (v) { return v === null ? '' : v >= 0 ? 'pos' : 'neg'; };
+    var ifDeep = function (v) { return v !== null && v < -0.05 ? 'neg' : ''; };
+
+    function peerCell(td, r) {
+      if (!r.peer) {
+        td.textContent = '—';
+        return;
+      }
+      var box = document.createElement('span');
+      box.className = 'peer-cell q' + r.peer.quartile;
+      var lb = document.createElement('span');
+      lb.className = 'peer-lb';
+      lb.textContent = 'top ' + fmtPlain(r.peer.top, 0) + '%';
+      var bar = document.createElement('span');
+      bar.className = 'peer-bar';
+      var fill = document.createElement('span');
+      fill.style.width = Math.max(2, 100 - r.peer.top) + '%';
+      bar.appendChild(fill);
+      box.appendChild(lb);
+      box.appendChild(bar);
+      box.title =
+        'Entre os ' + fmtPlain(r.peer.top, 0) + '% melhores de ' +
+        (r.peer.n ? r.peer.n.toLocaleString('pt-BR') : '?') + ' fundos da classe ' +
+        r.peer.cls + ' — ' + r.peer.quartile + 'º quartil.';
+      td.appendChild(box);
+    }
+
+    var COL_SETS = {
+      retorno: [
+        col('ret', 'Retorno', function (r) { return r.m.cum; }, asPct, { tone: bySign, lead: true }),
+        col('cagr', 'CAGR a.a.', function (r) { return r.m.cagr; }, asPct, { tone: bySign }),
+        col('pctcdi', '% CDI', function (r) { return r.pctCdi; }, asWhole),
+        col('alpha', 'Alfa vs IBOV', function (r) { return r.m.alpha; }, asPct, {
+          tone: bySign,
+          title: 'Alfa de Jensen anualizado: o que sobra do retorno depois de descontar o CDI e o beta vezes o prêmio do Ibovespa.'
+        }),
+        col('peer', 'Categoria', function (r) { return r.peer ? -r.peer.top : null; }, null, {
+          render: peerCell,
+          title: 'Posição do fundo na classe ANBIMA, pelos números da própria Economatica.'
+        }),
+        col('days', 'Pregões', function (r) { return r.m.days; }, function (v) { return String(v); })
+      ],
+      risco: [
+        col('vol', 'Vol a.a.', function (r) { return r.m.vol; }, asPlainPct),
+        col('maxdd', 'Máx DD', function (r) { return r.m.maxdd; }, asPlainPct, { tone: ifDeep }),
+        col('curdd', 'DD atual', function (r) { return r.m.curdd; }, asPlainPct, {
+          tone: ifDeep,
+          title: 'Quanto o fundo está abaixo do próprio topo hoje.'
+        }),
+        col('var95', 'VaR 95%', function (r) { return r.m.var95; }, asPlainPct, {
+          tone: function (v) { return v === null ? '' : 'neg'; },
+          title: 'Perda diária que só é superada em 5% dos pregões da janela.'
+        }),
+        col('beta', 'Beta', function (r) { return r.m.beta; }, asTwo, {
+          title: 'Sensibilidade ao Ibovespa, em retornos diários.'
+        }),
+        col('corr', 'Corr. IBOV', function (r) { return r.m.corr; }, asTwo, {
+          title: 'Correlação com o Ibovespa, em retornos mensais.'
+        }),
+        col('under', 'Sub água', function (r) { return -r.m.under; },
+          function (v) { return v === null ? '—' : -v + 'd'; }, {
+          title: 'Maior sequência de pregões abaixo do topo anterior.'
+        })
+      ],
+      consistencia: [
+        col('sharpe', 'Sharpe', function (r) { return r.m.sharpe; }, asTwo),
+        col('sortino', 'Sortino', function (r) { return r.m.sortino; }, asTwo, {
+          title: 'Como o Sharpe, mas só a oscilação abaixo do CDI conta como risco.'
+        }),
+        col('calmar', 'Calmar', function (r) { return r.m.calmar; }, asTwo, {
+          title: 'CAGR dividido pelo drawdown máximo: retorno por unidade de perda.'
+        }),
+        col('info', 'Info Ratio', function (r) { return r.m.info; }, asTwo, {
+          title: 'Retorno acima do Ibovespa por unidade de tracking error.'
+        }),
+        col('upcap', 'Captura alta', function (r) { return r.m.upCap; }, asWhole, {
+          title: 'Quanto o fundo capturou dos dias de alta do Ibovespa.'
+        }),
+        col('downcap', 'Captura baixa', function (r) { return r.m.downCap; }, asWhole, {
+          title: 'Quanto o fundo acompanhou nos dias de queda do Ibovespa. Aqui, menor é melhor.'
+        }),
+        col('posm', 'Meses +', function (r) { return r.m.posM; }, asWhole, {
+          title: 'Percentual de meses fechados no positivo dentro da janela.'
+        })
+      ]
+    };
+
+    function currentCols() {
+      return [{ key: 'name', label: 'Fundo', num: false }].concat(COL_SETS[state.group]);
+    }
 
     function sortValue(row, key) {
       if (key === 'name') return row.name.toLowerCase();
-      if (key === 'ret') return row.m.cum;
-      if (key === 'cagr') return row.m.cagr;
-      if (key === 'vol') return row.m.vol;
-      if (key === 'sharpe') return row.m.sharpe === null ? -Infinity : row.m.sharpe;
-      if (key === 'maxdd') return row.m.maxdd;
-      if (key === 'pctcdi') return row.pctCdi === null ? -Infinity : row.pctCdi;
-      return row.m.days;
+      var cols = COL_SETS[state.group];
+      for (var i = 0; i < cols.length; i++) {
+        if (cols[i].key === key) {
+          var v = cols[i].get(row);
+          return v === null || v === undefined || !isFinite(v) ? -Infinity : v;
+        }
+      }
+      return -Infinity;
     }
 
     function drawTable(rows) {
@@ -1746,10 +2285,16 @@
       table.hidden = false;
       emptyEl.hidden = true;
 
+      var cols = currentCols();
+      /* Trocar de grupo pode deixar a ordenação apontando para coluna que saiu. */
+      var keys = cols.map(function (c) { return c.key; });
+      if (keys.indexOf(state.sort.key) < 0) state.sort = { key: cols[1].key, dir: -1 };
+
       var htr = document.createElement('tr');
-      COLS.forEach(function (c) {
+      cols.forEach(function (c) {
         var th = document.createElement('th');
         th.textContent = c.label;
+        if (c.title) th.title = c.title;
         if (state.sort.key === c.key) {
           th.setAttribute('aria-sort', state.sort.dir === 1 ? 'ascending' : 'descending');
           var ar = document.createElement('span');
@@ -1782,12 +2327,7 @@
         return 0;
       });
 
-      var bestRet = Math.max.apply(
-        null,
-        rows.map(function (r) {
-          return r.m.cum;
-        })
-      );
+      var bestRet = Math.max.apply(null, rows.map(function (r) { return r.m.cum; }));
 
       sorted.forEach(function (r) {
         var tr = document.createElement('tr');
@@ -1818,23 +2358,19 @@
         tdName.appendChild(box);
         tr.appendChild(tdName);
 
-        function cell(text, cls) {
+        cols.slice(1).forEach(function (c) {
           var td = document.createElement('td');
-          td.textContent = text;
-          if (cls) td.className = cls;
+          if (c.render) {
+            c.render(td, r);
+          } else {
+            var v = c.get(r);
+            td.textContent = c.fmt(v);
+            var cls = c.tone ? c.tone(v) : '';
+            if (c.lead && v !== null && Math.abs(v - bestRet) < 1e-9) cls += ' lead';
+            if (cls.trim()) td.className = cls.trim();
+          }
           tr.appendChild(td);
-        }
-
-        cell(
-          fmtPct(r.m.cum, 1),
-          (r.m.cum >= 0 ? 'pos' : 'neg') + (Math.abs(r.m.cum - bestRet) < 1e-9 ? ' lead' : '')
-        );
-        cell(fmtPct(r.m.cagr, 1), r.m.cagr >= 0 ? 'pos' : 'neg');
-        cell(fmtPlain(r.m.vol, 1) + '%');
-        cell(r.m.sharpe === null ? '—' : fmtPlain(r.m.sharpe, 2));
-        cell(fmtPlain(r.m.maxdd, 1) + '%', r.m.maxdd < -0.05 ? 'neg' : '');
-        cell(r.pctCdi === null ? '—' : fmtPlain(r.pctCdi, 0) + '%');
-        cell(String(r.m.days));
+        });
 
         tbody.appendChild(tr);
       });
@@ -1852,6 +2388,22 @@
         b.setAttribute('aria-pressed', String(state.period === p.id));
         b.addEventListener('click', function () {
           state.period = p.id;
+          render();
+        });
+        host.appendChild(b);
+      });
+    }
+
+    function buildGroups() {
+      var host = document.getElementById('metric-groups');
+      host.textContent = '';
+      GROUPS.forEach(function (g) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = g.label;
+        b.setAttribute('aria-pressed', String(state.group === g.id));
+        b.addEventListener('click', function () {
+          state.group = g.id;
           render();
         });
         host.appendChild(b);
@@ -2136,6 +2688,7 @@
       var rows = res.rows;
 
       buildPeriod();
+      buildGroups();
       buildBenches();
       buildSelected();
       updateSearchState();
@@ -2150,6 +2703,7 @@
 
       drawLegend(rows);
       drawPerf(rows);
+      drawScatter(rows);
       drawDD(rows);
       drawTable(rows);
     }

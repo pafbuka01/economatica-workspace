@@ -45,6 +45,29 @@ for (const file of ['funds.json', 'funds2.json', 'funds3.json']) {
   }
 }
 
+/**
+ * Fundos que caíram na atualização de dez/2026. A exclusão é explícita e com
+ * motivo de propósito: descartar em silêncio quem falha nos guards esconderia
+ * erro de coleta no meio de problema real de dado.
+ */
+const EXCLUDED = {
+  '370126':
+    'Exploritas Alpha LatAm — a Economatica marca data_quality "suspect": cisão de cota em out/2026 partiu a série (vol 114% a.a., beta 4,5)',
+  '447501': 'Velt Faria Lima II — cota parada desde 2026-10-07',
+  '336106': 'Studio 15 — cota parada desde 2026-08-06',
+  '546331': 'Giant Zarathustra — cota parada desde 2026-09-02',
+  '262854': 'SPX Raptor II — cota parada desde 2026-08-31'
+};
+
+const dropped = catalog.filter((f) => EXCLUDED[f.fund_id]);
+for (let i = catalog.length - 1; i >= 0; i--) {
+  if (EXCLUDED[catalog[i].fund_id]) catalog.splice(i, 1);
+}
+if (dropped.length) {
+  console.log(`excluídos  : ${dropped.length} fundos`);
+  for (const f of dropped) console.log(`  - ${EXCLUDED[f.fund_id]}`);
+}
+
 /* ------------------------------------------------------------------ *
  * Séries brutas
  * ------------------------------------------------------------------ */
@@ -71,7 +94,7 @@ function joinSlices(files) {
 }
 
 const WINDOW_START = '2021-08-01';
-const MIN_LAST_DATE = '2026-07-25';
+const MIN_LAST_DATE = '2026-11-28';
 
 const addDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const daysBetween = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5;
@@ -84,7 +107,7 @@ const daysBetween = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5;
  */
 const funds = new Map();
 for (const f of catalog) {
-  const series = joinSlices([`${f.fund_id}_a.json`, `${f.fund_id}_b.json`]);
+  const series = joinSlices([`${f.fund_id}_a.json`, `${f.fund_id}_b.json`, `${f.fund_id}_c.json`]);
   const id = `${f.fund_id} (${f.short_name})`;
   const first = series[0][0];
   const last = series[series.length - 1][0];
@@ -105,7 +128,7 @@ for (const f of catalog) {
   funds.set(f.fund_id, series);
 }
 
-const ibov = joinSlices(['ibov_1.json', 'ibov_2.json', 'ibov_3.json', 'ibov_4.json', 'ibov_5.json']);
+const ibov = joinSlices([1, 2, 3, 4, 5, 6].map((n) => `ibov_${n}.json`));
 
 /* ------------------------------------------------------------------ *
  * Calendários
@@ -120,8 +143,17 @@ const idxOf = new Map(masterDates.map((d, i) => [d, i]));
  * CDI — acumula a taxa anual publicada em cada dia útil
  * ------------------------------------------------------------------ */
 
-const cdiRaw = read('cdi.json');
-const changes = cdiRaw.rate_changes;
+/* As duas coletas de CDI se emendam; pontos de mudança repetidos (a primeira
+   data de uma coleta repete a taxa vigente) são colapsados. */
+const changes = [];
+for (const file of ['cdi.json', 'cdi2.json']) {
+  if (!exists(file)) continue;
+  for (const [date, rate] of read(file).rate_changes) {
+    if (changes.length && changes[changes.length - 1][1] === rate) continue;
+    changes.push([date, rate]);
+  }
+}
+changes.sort((a, b) => (a[0] < b[0] ? -1 : 1));
 
 /** Taxa vigente em cada data do calendário dos fundos (forward-fill). */
 function rateOn(dates) {
@@ -258,6 +290,62 @@ console.log(
 );
 
 /* ------------------------------------------------------------------ *
+ * Posição na categoria
+ * ------------------------------------------------------------------ */
+
+/**
+ * O percentil não é calculado aqui — vem de contagens do funds_screen: para
+ * cada fundo perguntamos quantos da mesma classe ANBIMA estão no nível dele ou
+ * acima, e dividimos pelo tamanho da classe naquela métrica. Contar pelo filtro
+ * evita paginar as ~9 mil classes de multimercado e mantém numerador e
+ * denominador na mesma fonte, na mesma data.
+ */
+const peerTotals = exists('peer_totals.json') ? read('peer_totals.json').denominators : null;
+const PEER_METRICS = ['ret_1m', 'ret_ytd', 'ret_12m', 'sharpe'];
+let withPeer = 0;
+
+for (const f of catalog) {
+  const file = `${f.fund_id}_peer.json`;
+  if (!peerTotals || !exists(file)) continue;
+  const p = read(file);
+  if (!p.anbima_class) continue;
+  const n = peerTotals[p.anbima_class];
+  if (!n) throw new Error(`${f.fund_id}: sem denominador para a classe ${p.anbima_class}`);
+
+  const top = {};
+  for (const k of PEER_METRICS) {
+    const count = p.rank_counts?.[k];
+    if (count === null || count === undefined || !n[k]) continue;
+    if (count > n[k]) throw new Error(`${f.fund_id}: contagem ${k} (${count}) maior que a classe (${n[k]})`);
+    top[k] = Number((count / n[k]).toFixed(4));
+  }
+
+  const m = p.metrics || {};
+  const a = assets[f.fund_id];
+  a.cls = p.anbima_class;
+  a.top = top;
+  /* Métricas oficiais de 1 ano, usadas na verificação e no perfil do fundo. */
+  a.off = {
+    asof: m.metrics_as_of ?? null,
+    sortino: m.sortino_1y ?? null,
+    alpha: m.alpha_1y ?? null,
+    beta: m.beta_1y ?? null,
+    corr: m.correlation_12m ?? null,
+    te: m.tracking_error_1y ?? null,
+    var21: m.var_95_21d_pct ?? null,
+    posm: m.pct_months_positive_1y ?? null,
+    vol: m.volatility_1y ?? null,
+    sharpe: m.sharpe_1y ?? null,
+    ret12m: m.ret_12m_pct ?? null,
+    aum: m.aum_brl_thousands ?? null,
+    flow: m.net_inflow_brl_thousands ?? null,
+    holders: m.num_quotaholders ?? null
+  };
+  withPeer++;
+}
+console.log(`percentis  : ${withPeer} de ${catalog.length} fundos posicionados na categoria`);
+
+/* ------------------------------------------------------------------ *
  * Dataset + HTML
  * ------------------------------------------------------------------ */
 
@@ -268,6 +356,7 @@ if (!DEFAULTS.length) throw new Error('nenhum fundo padrão disponível no datas
 
 const dataset = {
   source: 'Economatica',
+  peerTotals,
   asof: masterDates[masterDates.length - 1],
   dates: masterDates,
   categories: CATEGORIES,
