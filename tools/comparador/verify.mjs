@@ -46,7 +46,8 @@ for (const win of CHECKS.windows) {
        Ibovespa — daí o override por ativo. É diferença de convenção da API, não
        do dataset: a série embarcada é a mesma nos dois casos. */
     const from = (win.from_overrides && win.from_overrides[id]) || win.from;
-    const values = windowValues(asset, from, win.to);
+    const to = (win.to_overrides && win.to_overrides[id]) || win.to;
+    const values = windowValues(asset, from, to);
     if (values.length < 2) {
       bad.push(`  ${id}: janela sem dados`);
       failures++;
@@ -77,7 +78,7 @@ for (const win of CHECKS.windows) {
 
   const status = bad.length ? 'FALHOU' : 'ok';
   console.log(
-    `\n[${status}] janela ${win.id.padEnd(4)} ${win.from} → ${win.to}  ` +
+    `\n[${status}] janela ${win.id.padEnd(5)} ${win.from} → ${win.to}  ` +
       `(${assetsChecked} ativos)`
   );
   bad.forEach((b) => console.log(b));
@@ -93,7 +94,7 @@ for (const win of CHECKS.windows) {
   const ok = diff <= 0.1;
   if (!ok) failures++;
   console.log(
-    `[${ok ? 'ok' : 'FALHOU'}] taxa livre de risco ${win.id.padEnd(4)}: ` +
+    `[${ok ? 'ok' : 'FALHOU'}] taxa livre de risco ${win.id.padEnd(5)}: ` +
       `CDI reconstruído ${cagr.toFixed(2)}% vs ${win.risk_free_pct}% do risk_stats`
   );
 }

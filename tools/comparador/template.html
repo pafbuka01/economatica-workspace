@@ -1,2903 +1,937 @@
-<title>Comparador de Fundos — Economatica</title>
+<title>Comparador de fundos</title>
+<meta name="claude:search" content="Comparador de fundos de investimento brasileiros com cotas da base Economatica. A pessoa escolhe até seis fundos por nome ou gestora e compara retorno, risco, comportamento em crises, correlação, carteira, taxas e prazo de resgate contra CDI, Ibovespa e IHFA. Painel com barra de período fixa no topo, gráficos de linha, mapas de calor e tabelas. Também chamado de comparador de fundos CVM ou dashboard de fundos.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     color-scheme: light;
-    --ground: #f3f6f6;
-    --surface: #ffffff;
-    --surface-2: #eaeff0;
-    --ink: #0e1719;
-    --ink-2: #4d5a5b;
-    --muted: #798586;
-    --line: #dae1e2;
-    --hairline: rgba(8, 46, 55, 0.1);
-    --brand: #082e37;
-    --brand-ink: #082e37;
-    --accent: #cede33;
-    --accent-ink: #082e37;
-    --pos: #0d7a51;
-    --neg: #b8382c;
-    --grid: #e6ebec;
-    --axis: #c6cfd0;
-    --shadow: 0 1px 2px rgba(8, 46, 55, 0.05), 0 8px 24px -12px rgba(8, 46, 55, 0.18);
-
-    --s1: #2a78d6;
-    --s2: #eb6834;
-    --s3: #1baf7a;
-    --s4: #eda100;
-    --s5: #e87ba4;
-    --s6: #008300;
-    --b-ibov: #4d5a5b;
-    --b-cdi: #93a0a0;
-
-    /* Quartil na categoria: rampa ordinal de um tom só — é ordem, não
-       polaridade, então nada de verde contra vermelho aqui. */
-    --q1: #184f95;
-    --q2: #256abf;
-    --q3: #3987e5;
-    --q4: #86b6ef;
+    --ground: #ffffff; --panel: #f1f5f5; --ink: #0e1719; --ink-2: #465355; --muted: #647173; --line: #d5dddf;
+    --band: #082e37; --band-ink: #f2f7f8; --band-2: #a9c1c7; --band-line: #2a4f59; --band-field: #0f3c47;
+    --accent: #cede33; --accent-ink: #082e37; --on: #082e37; --on-ink: #ffffff;
+    --grid: #e6ebec; --axis: #aab6b8; --up: #2a78d6; --down: #d9542b;
+    --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300;
+    --b-ibov: #4d5a5b; --b-cdi: #93a0a0;
+    --shadow: 0 12px 32px -12px rgba(8, 46, 55, .45);
   }
-
   @media (prefers-color-scheme: dark) {
-    :root:where(:not([data-theme='light'])) {
+    :root:not([data-theme='light']) {
       color-scheme: dark;
-      --ground: #090d0e;
-      --surface: #131a1b;
-      --surface-2: #1d2527;
-      --ink: #f1f5f5;
-      --ink-2: #b0bcbc;
-      --muted: #7d8a8a;
-      --line: #2c3739;
-      --hairline: rgba(241, 245, 245, 0.12);
-      --brand: #d3e3e6;
-      --brand-ink: #cfe0e4;
-      --accent: #cede33;
-      --accent-ink: #082e37;
-      --pos: #22b077;
-      --neg: #e0685c;
-      --grid: #222c2e;
-      --axis: #384447;
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
-
-      --s1: #3987e5;
-      --s2: #d95926;
-      --s3: #199e70;
-      --s4: #c98500;
-      --s5: #d55181;
-      --s6: #008300;
-      --b-ibov: #b0bcbc;
-      --b-cdi: #7d8a8a;
-
-      --q1: #9ec5f4;
-      --q2: #6da7ec;
-      --q3: #3987e5;
-      --q4: #184f95;
+      --ground: #0b1011; --panel: #151d1f; --ink: #f1f5f5; --ink-2: #bac6c6; --muted: #92a0a0; --line: #2c3739;
+      --band: #06242c; --band-line: #24464f; --band-field: #0d333d; --on: #cede33; --on-ink: #082e37;
+      --grid: #222c2e; --axis: #51605f; --up: #3987e5; --down: #e0683f;
+      --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0aac23;
+      --b-ibov: #b0bcbc; --b-cdi: #7d8a8a; --shadow: 0 12px 32px -10px #000;
     }
   }
-
   :root[data-theme='dark'] {
     color-scheme: dark;
-    --ground: #090d0e;
-    --surface: #131a1b;
-    --surface-2: #1d2527;
-    --ink: #f1f5f5;
-    --ink-2: #b0bcbc;
-    --muted: #7d8a8a;
-    --line: #2c3739;
-    --hairline: rgba(241, 245, 245, 0.12);
-    --brand: #d3e3e6;
-    --brand-ink: #cfe0e4;
-    --accent: #cede33;
-    --accent-ink: #082e37;
-    --pos: #22b077;
-    --neg: #e0685c;
-    --grid: #222c2e;
-    --axis: #384447;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
-
-    --s1: #3987e5;
-    --s2: #d95926;
-    --s3: #199e70;
-    --s4: #c98500;
-    --s5: #d55181;
-    --s6: #008300;
-    --b-ibov: #b0bcbc;
-    --b-cdi: #7d8a8a;
-
-    --q1: #9ec5f4;
-    --q2: #6da7ec;
-    --q3: #3987e5;
-    --q4: #184f95;
-  }
-
-  * {
-    box-sizing: border-box;
-  }
-
-  body {
-    margin: 0;
-    background: var(--ground);
-    color: var(--ink);
-    font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    font-size: 14px;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  .wrap {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 28px 20px 56px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  /* ---------- header ---------- */
-
-  .masthead {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px 24px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .eyebrow {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin: 0 0 6px;
-  }
-
-  h1 {
-    margin: 0;
-    font-size: 27px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-    text-wrap: balance;
-  }
-
-  .masthead p.sub {
-    margin: 6px 0 0;
-    color: var(--ink-2);
-    max-width: 62ch;
-  }
-
-  .stamp {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    align-items: flex-end;
-    font-size: 12px;
-    color: var(--muted);
-    text-align: right;
-  }
-
-  .stamp b {
-    color: var(--ink);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .src-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--brand);
-    color: #eef4f5;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-  }
-
-  :root[data-theme='dark'] .src-badge,
-  :root:where(:not([data-theme='light'])) .src-badge {
-    color: #eef4f5;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root:where(:not([data-theme='light'])) .src-badge {
-      background: #16343d;
-    }
-  }
-
-  :root[data-theme='dark'] .src-badge {
-    background: #16343d;
-  }
-
-  .src-badge i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-    display: block;
-  }
-
-  /* ---------- controls ---------- */
-
-  .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 20px;
-  }
-
-  .field {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .field > span.lbl {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .segmented {
-    display: inline-flex;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 3px;
-    gap: 2px;
-  }
-
-  .segmented button {
-    appearance: none;
-    border: 0;
-    background: transparent;
-    color: var(--ink-2);
-    font: inherit;
-    font-size: 13px;
-    font-weight: 500;
-    padding: 5px 13px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background 0.14s, color 0.14s;
-  }
-
-  .segmented button:hover {
-    color: var(--ink);
-  }
-
-  .segmented button[aria-pressed='true'] {
-    background: var(--brand);
-    color: #f2f7f8;
-    font-weight: 600;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root:where(:not([data-theme='light'])) .segmented button[aria-pressed='true'] {
-      background: var(--accent);
-      color: var(--accent-ink);
-    }
-  }
-
-  :root[data-theme='dark'] .segmented button[aria-pressed='true'] {
-    background: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  .toggles {
-    display: inline-flex;
-    gap: 8px;
-  }
-
-  .bench-toggle {
-    appearance: none;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink-2);
-    font: inherit;
-    font-size: 12.5px;
-    padding: 5px 11px;
-    border-radius: 999px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    transition: border-color 0.14s, color 0.14s;
-  }
-
-  .bench-toggle:hover {
-    border-color: var(--axis);
-    color: var(--ink);
-  }
-
-  .bench-toggle[aria-pressed='true'] {
-    border-color: var(--ink-2);
-    color: var(--ink);
-    font-weight: 500;
-  }
-
-  .bench-toggle svg {
-    display: block;
-    overflow: visible;
-  }
-
-  .bench-toggle[aria-pressed='false'] svg {
-    opacity: 0.35;
-  }
-
-  .spacer {
-    flex: 1 1 auto;
-  }
-
-  .ghost-btn {
-    appearance: none;
-    border: 1px solid var(--line);
-    background: transparent;
-    color: var(--ink-2);
-    font: inherit;
-    font-size: 12.5px;
-    padding: 5px 11px;
-    border-radius: 6px;
-    cursor: pointer;
-  }
-
-  .ghost-btn:hover {
-    color: var(--ink);
-    border-color: var(--axis);
-  }
-
-  /* ---------- fund picker ---------- */
-
-  .picker {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 14px 16px 16px;
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .picker-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .picker-head h2 {
-    margin: 0;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-  }
-
-  .picker-head .count {
-    font-size: 12px;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* ---------- pills selecionadas ---------- */
-
-  .selected {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    min-height: 32px;
-  }
-
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    border: 1px solid var(--line);
-    background: var(--surface-2);
-    border-radius: 999px;
-    padding: 4px 5px 4px 11px;
-    font-size: 13px;
-    color: var(--ink);
-    max-width: 100%;
-  }
-
-  .pill .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex: none;
-  }
-
-  .pill .nm {
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .pill .rm {
-    appearance: none;
-    border: 0;
-    background: transparent;
-    color: var(--muted);
-    cursor: pointer;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    flex: none;
-    padding: 0;
-    transition: background 0.14s, color 0.14s;
-  }
-
-  .pill .rm:hover {
-    background: var(--line);
-    color: var(--ink);
-  }
-
-  .pill .rm svg {
-    display: block;
-  }
-
-  .selected .none {
-    font-size: 13px;
-    color: var(--muted);
-  }
-
-  /* ---------- busca ---------- */
-
-  .search-wrap {
-    position: relative;
-    max-width: 440px;
-  }
-
-  .search-wrap input {
-    width: 100%;
-    font: inherit;
-    font-size: 13.5px;
-    padding: 8px 12px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--surface);
-    color: var(--ink);
-    transition: border-color 0.14s;
-  }
-
-  .search-wrap input::placeholder {
-    color: var(--subdued);
-  }
-
-  .search-wrap input:hover:not(:disabled) {
-    border-color: var(--axis);
-  }
-
-  .search-wrap input:disabled {
-    background: var(--surface-2);
-    color: var(--muted);
-    cursor: not-allowed;
-  }
-
-  .results {
-    position: absolute;
-    z-index: 20;
-    top: calc(100% + 5px);
-    left: 0;
-    right: 0;
-    max-height: 300px;
-    overflow-y: auto;
-    margin: 0;
-    padding: 5px;
-    list-style: none;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    box-shadow: 0 10px 30px -10px rgba(8, 46, 55, 0.4);
-  }
-
-  .results li.group {
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-    padding: 9px 9px 4px;
-  }
-
-  .results li.opt {
-    padding: 7px 9px;
-    border-radius: 6px;
-    cursor: pointer;
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-  }
-
-  .results li.opt:hover,
-  .results li.opt[aria-selected='true'] {
-    background: var(--surface-2);
-  }
-
-  .results li.opt .nm {
-    font-weight: 500;
-    color: var(--ink);
-  }
-
-  .results li.opt .mg {
-    font-size: 11.5px;
-    color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .results li.msg {
-    padding: 11px 9px;
-    color: var(--muted);
-    font-size: 12.5px;
-  }
-
-  .picker-hint {
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  /* ---------- cards ---------- */
-
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    box-shadow: var(--shadow);
-    padding: 18px 18px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .card-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 6px 16px;
-  }
-
-  .card-head h2 {
-    margin: 0;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
-  .card-head p {
-    margin: 0;
-    font-size: 12.5px;
-    color: var(--muted);
-  }
-
-  /* ---------- chart ---------- */
-
-  .plot {
-    position: relative;
-    width: 100%;
-  }
-
-  .plot svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
-    touch-action: pan-y;
-  }
-
-  .gridline {
-    stroke: var(--grid);
-    stroke-width: 1;
-  }
-
-  .zeroline {
-    stroke: var(--axis);
-    stroke-width: 1;
-  }
-
-  .tick {
-    fill: var(--muted);
-    font-size: 11px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .serie {
-    fill: none;
-    stroke-width: 2;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-  }
-
-  .serie-halo {
-    fill: none;
-    stroke: var(--surface);
-    stroke-width: 4.5;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-    opacity: 0.85;
-  }
-
-  .endlabel {
-    font-size: 11.5px;
-    font-weight: 600;
-    fill: var(--ink);
-    font-variant-numeric: tabular-nums;
-    paint-order: stroke;
-    stroke: var(--surface);
-    stroke-width: 3.5px;
-    stroke-linejoin: round;
-  }
-
-  .crosshair {
-    stroke: var(--axis);
-    stroke-width: 1;
-    stroke-dasharray: 3 3;
-  }
-
-  .cursor-dot {
-    stroke: var(--surface);
-    stroke-width: 2;
-  }
-
-  .tip {
-    position: absolute;
-    pointer-events: none;
-    z-index: 5;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    box-shadow: 0 6px 22px -8px rgba(8, 46, 55, 0.35);
-    padding: 9px 11px;
-    min-width: 178px;
-    opacity: 0;
-    transition: opacity 0.1s;
-  }
-
-  .tip.on {
-    opacity: 1;
-  }
-
-  .tip .tip-date {
-    font-size: 11px;
-    color: var(--muted);
-    margin-bottom: 6px;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
-  }
-
-  .tip-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 1.5px 0;
-  }
-
-  .tip-row .key {
-    width: 14px;
-    height: 2px;
-    border-radius: 1px;
-    flex: none;
-  }
-
-  .tip-row .nm {
-    font-size: 12px;
-    color: var(--ink-2);
-    flex: 1 1 auto;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .tip-row .val {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 18px;
-    padding-top: 2px;
-  }
-
-  .legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 12.5px;
-    color: var(--ink-2);
-  }
-
-  .legend-item svg {
-    display: block;
-    overflow: visible;
-    flex: none;
-  }
-
-  .dot-label {
-    font-size: 11.5px;
-    font-weight: 500;
-    fill: var(--ink);
-    paint-order: stroke;
-    stroke: var(--surface);
-    stroke-width: 3.5px;
-    stroke-linejoin: round;
-  }
-
-  .axis-title {
-    fill: var(--muted);
-    font-size: 11px;
-  }
-
-  .ref-line {
-    stroke: var(--b-cdi);
-    stroke-width: 1;
-    stroke-dasharray: 2 3;
-  }
-
-  /* ---------- quartil na categoria ---------- */
-
-  .peer-cell {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-  }
-
-  .peer-lb {
-    font-variant-numeric: tabular-nums;
-    color: var(--ink);
-  }
-
-  .peer-bar {
-    width: 44px;
-    height: 5px;
-    border-radius: 3px;
-    background: var(--surface-2);
-    overflow: hidden;
-    flex: none;
-  }
-
-  .peer-bar span {
-    display: block;
-    height: 100%;
-    border-radius: 3px;
-  }
-
-  .peer-cell.q1 .peer-bar span { background: var(--q1); }
-  .peer-cell.q2 .peer-bar span { background: var(--q2); }
-  .peer-cell.q3 .peer-bar span { background: var(--q3); }
-  .peer-cell.q4 .peer-bar span { background: var(--q4); }
-
-  /* ---------- table ---------- */
-
-  .table-scroll {
-    overflow-x: auto;
-    margin: 0 -18px;
-    padding: 0 18px;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
-    min-width: 720px;
-  }
-
-  thead th {
-    text-align: right;
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
-    padding: 0 10px 8px;
-    border-bottom: 1px solid var(--line);
-    white-space: nowrap;
-    cursor: pointer;
-    user-select: none;
-  }
-
-  thead th:first-child {
-    text-align: left;
-    padding-left: 0;
-  }
-
-  thead th:hover {
-    color: var(--ink);
-  }
-
-  thead th[aria-sort] {
-    color: var(--ink);
-  }
-
-  th .arrow {
-    opacity: 0.55;
-    font-size: 9px;
-  }
-
-  tbody td {
-    text-align: right;
-    padding: 9px 10px;
-    border-bottom: 1px solid var(--hairline);
-    font-size: 13px;
-    white-space: nowrap;
-  }
-
-  tbody td:first-child {
-    text-align: left;
-    padding-left: 0;
-  }
-
-  tbody tr.bench td {
-    color: var(--ink-2);
-  }
-
-  tbody tr.bench td:first-child {
-    font-style: normal;
-  }
-
-  .name-cell {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-  }
-
-  .name-cell .swatch {
-    width: 12px;
-    height: 3px;
-    border-radius: 2px;
-    flex: none;
-  }
-
-  .name-cell .nm {
-    font-weight: 500;
-    color: var(--ink);
-  }
-
-  .name-cell .mg {
-    color: var(--muted);
-    font-size: 11.5px;
-  }
-
-  /* Fundo que estreou depois do início da janela — o retorno dele não cobre
-     o mesmo período dos demais. */
-  .name-cell .since {
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    color: var(--ink-2);
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 1px 7px;
-    white-space: nowrap;
-  }
-
-  td.pos {
-    color: var(--pos);
-  }
-
-  td.neg {
-    color: var(--neg);
-  }
-
-  td.lead {
-    font-weight: 600;
-  }
-
-  .empty {
-    padding: 34px 0;
-    text-align: center;
-    color: var(--muted);
-    font-size: 13px;
-  }
-
-  .rc-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
-  .rc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 36px; padding: 6px 0 8px; }
-  @media (max-width: 960px) { .rc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 640px) { .rc-grid { grid-template-columns: minmax(0, 1fr); } }
-  .rc-p h3 { margin: 0; font-size: 13px; font-weight: 600; }
-  .rc-p p { margin: 0 0 8px; font-size: 11.5px; color: var(--muted); }
-  .rc-row { display: grid; grid-template-columns: 104px minmax(0, 1fr) 52px; gap: 8px; align-items: center; height: 23px; font-size: 12px; }
-  .rc-row .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
-  .rc-row .v { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .rc-row.bench .v { font-weight: 400; color: var(--ink-2); }
-  .rc-t { position: relative; height: 10px; }
-  .rc-t i { position: absolute; top: -7px; bottom: -6px; width: 1px; background: var(--axis); }
-  .rc-t b { position: absolute; top: 0; height: 10px; border-radius: 3px; }
-  .rc-row.bench b { opacity: .55; }
-  .rc-more summary { cursor: pointer; font-size: 12.5px; color: var(--ink-2); padding: 4px 0; }
-  .rc-more .table-scroll { margin-top: 12px; }
-
-  /* ---------- notes ---------- */
-
-  .notes {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 12px 28px;
-    font-size: 12px;
-    color: var(--muted);
-    line-height: 1.55;
-  }
-
-  .notes h4 {
-    margin: 0 0 3px;
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--ink-2);
-  }
-
-  .notes code {
-    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px;
-    background: var(--surface-2);
-    padding: 1px 4px;
-    border-radius: 3px;
-    color: var(--ink-2);
-  }
-
-  footer.disclaimer {
-    font-size: 11.5px;
-    color: var(--muted);
-    line-height: 1.6;
-    border-top: 1px solid var(--line);
-    padding-top: 14px;
-  }
-
-  footer.disclaimer strong {
-    color: var(--ink-2);
-    font-weight: 600;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-    border-radius: 4px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    * {
-      transition-duration: 0.01ms !important;
-      animation-duration: 0.01ms !important;
-    }
-  }
-
-  @media (max-width: 640px) {
-    h1 {
-      font-size: 22px;
-    }
-    .stamp {
-      align-items: flex-start;
-      text-align: left;
-    }
-    .wrap {
-      padding: 20px 14px 44px;
-    }
-    /* Sem a gestora e com o nome fixo, os números cabem na primeira tela. */
-    .name-cell .mg {
-      display: none;
-    }
-    table {
-      min-width: 0;
-    }
-    thead th:first-child,
-    tbody td:first-child {
-      position: sticky;
-      left: 0;
-      padding-left: 18px;
-      background: var(--surface);
-      z-index: 1;
-    }
-    .table-scroll {
-      padding-left: 0;
-    }
-  }
+    --ground: #0b1011; --panel: #151d1f; --ink: #f1f5f5; --ink-2: #bac6c6; --muted: #92a0a0; --line: #2c3739;
+    --band: #06242c; --band-line: #24464f; --band-field: #0d333d; --on: #cede33; --on-ink: #082e37;
+    --grid: #222c2e; --axis: #51605f; --up: #3987e5; --down: #e0683f;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0aac23;
+    --b-ibov: #b0bcbc; --b-cdi: #7d8a8a; --shadow: 0 12px 32px -10px #000;
+  }
+
+  * { box-sizing: border-box; min-width: 0; }
+  html { scroll-padding-top: 118px; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.5 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; overflow-x: clip; }
+  .w { max-width: 1240px; margin-inline: auto; }
+  .g { padding-left: max(3vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(3vw, 16px, env(safe-area-inset-right, 0px)); }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: clamp(27px, 4vw, 38px); line-height: 1.08; letter-spacing: -.02em; font-weight: 600; text-wrap: balance; }
+  h2 { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.15; letter-spacing: -.015em; font-weight: 600; text-wrap: balance; }
+  h3 { font-size: 16px; line-height: 1.3; font-weight: 600; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--on); outline-offset: 2px; border-radius: 4px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* topo */
+  .top { background: var(--band); color: var(--band-ink); padding-top: calc(env(safe-area-inset-top, 0px) + 28px); padding-bottom: 26px; margin-top: calc(-1 * env(safe-area-inset-top, 0px)); }
+  .top :focus-visible { outline-color: var(--accent); }
+  .top-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 32px; }
+  .top-head p { color: var(--band-2); font-size: 14px; }
+  .pick { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 12px 24px; margin-top: 22px; align-items: start; }
+  .search { position: relative; }
+  .search input { width: 100%; height: 46px; padding: 0 14px 0 40px; font-size: 16px; border: 1px solid var(--band-line); border-radius: 8px; background: var(--band-field); color: var(--band-ink); }
+  .search input::placeholder { color: var(--band-2); }
+  .search > svg { position: absolute; left: 13px; top: 15px; color: var(--band-2); pointer-events: none; }
+  .results { position: absolute; z-index: 40; top: 51px; left: 0; width: min(440px, calc(100vw - 32px)); max-height: 340px; overflow-y: auto; margin: 0; padding: 6px; list-style: none; background: var(--ground); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+  .results .group { padding: 10px 10px 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .results .opt { padding: 9px 10px; border-radius: 6px; cursor: pointer; display: flex; flex-wrap: wrap; gap: 0 8px; }
+  .results .opt[aria-selected='true'] { background: var(--panel); }
+  .results .opt b { font-weight: 500; }
+  .results .opt span, .results .msg { font-size: 13px; color: var(--muted); }
+  .results .opt span { align-self: center; }
+  .results .msg { padding: 12px 10px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 2px 0 14px; border-radius: 8px; background: var(--band-field); border: 1px solid var(--band-line); font-weight: 500; max-width: 100%; }
+  .pill i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pill button { width: 40px; height: 44px; border: 0; background: none; color: var(--band-2); display: grid; place-items: center; border-radius: 6px; }
+  .pill button:hover { color: var(--band-ink); }
+  .quick { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--band-2); align-items: center; }
+  .quick button { border: 0; background: none; padding: 6px 0; min-height: 32px; color: var(--band-ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+
+  /* barra fixa */
+  .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: var(--ground); border-bottom: 1px solid var(--line); }
+  .bar .w { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+  .bar nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1 1 420px; }
+  .bar nav::-webkit-scrollbar { display: none; }
+  .bar nav a { flex: none; padding: 14px 10px 11px; text-decoration: none; font-size: 14px; color: var(--ink-2); border-bottom: 3px solid transparent; }
+  .bar nav a:hover { color: var(--ink); }
+  .bar nav a[aria-current] { color: var(--ink); font-weight: 600; border-color: var(--accent); }
+  .ctl { display: flex; align-items: center; gap: 8px 12px; padding-block: 7px; }
+  .seg { display: inline-flex; background: var(--panel); border-radius: 8px; padding: 3px; }
+  .seg button { border: 0; background: none; height: 36px; padding: 0 12px; border-radius: 6px; font-size: 14px; color: var(--ink-2); white-space: nowrap; }
+  .seg button[aria-pressed='true'] { background: var(--on); color: var(--on-ink); font-weight: 600; }
+  .bt { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: none; font-size: 14px; color: var(--muted); }
+  .bt[aria-pressed='true'] { color: var(--ink); border-color: var(--axis); }
+  .bt[aria-pressed='false'] { text-decoration: line-through; }
+  .bt[aria-pressed='false'] svg { opacity: .35; }
+
+  /* seções */
+  section { padding-block: clamp(30px, 4.5vw, 54px); border-bottom: 1px solid var(--line); }
+  section > .w { display: grid; gap: 26px; }
+  .sh { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 6px 24px; }
+  .sh p, .bh p { color: var(--muted); font-size: 14px; max-width: 78ch; }
+  .bh { display: grid; gap: 2px; margin-bottom: 12px; }
+  .bh.row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 40px; }
+  @media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  .empty { padding: 30px 0; color: var(--muted); }
+
+  /* resumo */
+  .find { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 32px; }
+  @media (max-width: 760px) { .find { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+  .find div { font-size: 17px; line-height: 1.4; }
+  .find small { display: block; font-size: 13px; color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .fc { background: var(--panel); border-radius: 10px; padding: 16px 16px 14px; display: grid; gap: 2px; align-content: start; }
+  .fc .nm { display: flex; gap: 9px; align-items: baseline; font-weight: 600; font-size: 16px; line-height: 1.25; }
+  .fc .nm i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+  .fc .mg { font-size: 13px; color: var(--muted); }
+  .fc .big { font-size: 34px; line-height: 1.1; font-weight: 600; letter-spacing: -.02em; margin-top: 12px; }
+  .fc .bs { font-size: 14px; color: var(--ink-2); margin-bottom: 10px; }
+  .fc dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; font-size: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .fc dt { color: var(--ink-2); } .fc dd { margin: 0; text-align: right; font-weight: 500; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 500; color: var(--ink); background: color-mix(in srgb, var(--accent) 38%, var(--ground)); border-radius: 4px; padding: 1px 7px; white-space: nowrap; }
+
+  /* gráficos */
+  .plot { position: relative; }
+  .plot svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+  .gl { stroke: var(--grid); } .zl { stroke: var(--axis); }
+  .tick { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .halo { fill: none; stroke: var(--ground); stroke-width: 5; stroke-linejoin: round; }
+  .el { font-size: 12.5px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--ground); stroke-width: 3.5px; }
+  .tip { position: absolute; pointer-events: none; z-index: 5; background: var(--ground); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 9px 12px; min-width: 190px; font-size: 13px; opacity: 0; }
+  .tip.on { opacity: 1; }
+  .tip div { display: flex; gap: 8px; align-items: center; }
+  .tip div:first-child { color: var(--muted); margin-bottom: 4px; }
+  .tip i { width: 12px; height: 3px; border-radius: 2px; flex: none; }
+  .tip span { flex: 1; white-space: nowrap; color: var(--ink-2); }
+  .tip b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .leg { display: flex; flex-wrap: wrap; gap: 5px 18px; margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+  .leg span { display: inline-flex; gap: 7px; align-items: center; }
+
+  /* tabelas */
+  .sc { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+  th { font-weight: 500; color: var(--muted); text-align: right; padding: 0 8px 8px; white-space: nowrap; font-size: 13px; vertical-align: bottom; }
+  td { text-align: right; padding: 9px 8px; border-top: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child, tbody th { text-align: left; }
+  tbody th { color: var(--ink); font-size: 14px; padding: 9px 12px 9px 0; border-top: 1px solid var(--line); vertical-align: middle; }
+  th:first-child { padding-left: 0; }
+  .stk th:first-child { position: sticky; left: 0; background: var(--ground); z-index: 1; }
+  .fn { display: inline-flex; align-items: center; gap: 8px; max-width: 200px; white-space: normal; line-height: 1.25; }
+  .fn i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .fn i.b { height: 3px; border-radius: 2px; }
+  th button { border: 0; background: none; padding: 4px 0; color: inherit; font-weight: inherit; }
+  th[aria-sort] { color: var(--ink); font-weight: 600; }
+  .heat td { border: 2px solid var(--ground); border-radius: 6px; text-align: center; padding: 8px 6px; min-width: 58px; }
+  .heat th { text-align: center; } .heat th:first-child { text-align: left; }
+  .heat tbody th { border: 0; }
+  .heat small { display: block; font-size: 12px; color: var(--ink-2); line-height: 1.3; }
+  .na { color: var(--muted); }
+  .mx td { padding: 0; } .mx button { border: 0; background: none; width: 100%; min-height: 44px; font-variant-numeric: tabular-nums; }
+  .mx button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--ink); border-radius: 6px; font-weight: 600; }
+  .mx td.off { padding: 12px 6px; }
+  .mx thead th { white-space: normal; max-width: 92px; line-height: 1.2; }
+
+  /* barras */
+  .panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 40px; }
+  @media (max-width: 960px) { .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .panels { grid-template-columns: minmax(0, 1fr); } }
+  .pn p { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .br { display: grid; grid-template-columns: 116px minmax(0, 1fr) 58px; gap: 8px; align-items: center; min-height: 26px; font-size: 13.5px; }
+  .br > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+  .br > span:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tr { position: relative; height: 10px; }
+  .tr i { position: absolute; top: -8px; bottom: -8px; width: 1px; background: var(--axis); }
+  .tr b { position: absolute; top: 0; height: 10px; border-radius: 3px; }
+  .bn b { opacity: .55; }
+  details > summary { cursor: pointer; padding: 8px 0; font-size: 14px; color: var(--ink-2); }
+  details[open] > summary { margin-bottom: 10px; }
+
+  .dl { display: grid; gap: 12px; }
+  .dr { display: grid; grid-template-columns: 170px minmax(0, 1fr) 210px; gap: 6px 18px; align-items: center; font-size: 14px; }
+  .dr .tk { position: relative; height: 22px; background: var(--panel); border-radius: 4px; }
+  .dr .tk b { position: absolute; top: 0; bottom: 0; border-radius: 4px 0 0 4px; }
+  .dr .tk u { position: absolute; top: 0; bottom: 0; border-radius: 0 4px 4px 0; opacity: .38; }
+  .dr small { color: var(--muted); font-size: 13px; display: block; }
+  .yrs { display: grid; grid-template-columns: 170px minmax(0, 1fr) 210px; gap: 18px; font-size: 12.5px; color: var(--muted); }
+  .yrs div { position: relative; height: 18px; } .yrs div span { position: absolute; }
+  @media (max-width: 700px) { .dr { grid-template-columns: minmax(0, 1fr); gap: 4px; } .yrs { grid-template-columns: minmax(0, 1fr); } .yrs > :not(div) { display: none; } }
+
+  .ports { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 34px 40px; }
+  .port { display: grid; gap: 14px; align-content: start; }
+  .port h4 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+  .port .br { grid-template-columns: minmax(0, 1fr) 72px 50px; min-height: 25px; }
+  .port .br > span:first-child { color: var(--ink); }
+  .port small { color: var(--muted); font-size: 13px; }
+  .common { background: var(--panel); border-radius: 10px; padding: 16px; font-size: 14px; }
+  .common table { margin-top: 8px; }
+
+  .fi td, .fi th { white-space: normal; text-align: left; vertical-align: top; }
+  .fi td { min-width: 136px; } .fi tbody th { min-width: 118px; font-weight: 500; color: var(--ink-2); }
+  .fi thead th { color: var(--ink); font-weight: 600; font-size: 14px; }
+  .fi small { display: block; color: var(--muted); font-size: 13px; }
+  .fi svg { display: block; margin-top: 4px; width: 120px; height: 28px; }
+
+  .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px 40px; font-size: 14px; color: var(--ink-2); }
+  .notes h3 { color: var(--ink); font-size: 15px; margin-bottom: 3px; }
+  footer { padding-block: 26px calc(40px + env(safe-area-inset-bottom, 0px)); font-size: 13px; color: var(--muted); }
+  select { height: 38px; font-size: 16px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--ground); max-width: 100%; }
+
+  .sm { display: none; }
+  @media (max-width: 700px) {
+    .lg { display: none; } .sm { display: inline; }
+    html { scroll-padding-top: 112px; }
+    .pick { grid-template-columns: minmax(0, 1fr); }
+    .bar .w { flex-flow: column nowrap; align-items: stretch; }
+    .bar nav { flex: none; order: 2; } .bar nav a { padding: 9px 9px 7px; }
+    .ctl { justify-content: space-between; padding-bottom: 2px; gap: 6px; }
+    .seg button { padding: 0 10px; }
+    .bar .bt { padding: 0 9px; } .bar .bt svg { display: none; }
+    .fn { max-width: 116px; font-size: 13px; }
+    .br { grid-template-columns: 104px minmax(0, 1fr) 56px; }
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 </style>
 
-<div class="wrap">
-  <header class="masthead">
-    <div>
-      <p class="eyebrow">Base Economatica · Fundos CVM</p>
+<header class="top g">
+  <div class="w">
+    <div class="top-head">
       <h1>Comparador de fundos</h1>
-      <p class="sub">
-        Cotas diárias da base Economatica contra Ibovespa e CDI. Escolha a janela e até seis fundos:
-        retorno, risco e consistência são recalculados sobre o período, e cada fundo aparece
-        posicionado na própria classe ANBIMA.
-      </p>
+      <p>Base Economatica, <span id="n-funds"></span> fundos, cotas até <span id="asof"></span></p>
     </div>
-    <div class="stamp">
-      <span class="src-badge"><i></i>Economatica</span>
-      <span>Última cota: <b id="stamp-asof">—</b></span>
-      <span>Fundos na base: <b id="stamp-count">—</b></span>
+    <div class="pick">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+        <input id="search" type="text" role="combobox" autocomplete="off" aria-expanded="false" aria-controls="results" aria-autocomplete="list" aria-label="Adicionar fundo por nome ou gestora">
+        <ul class="results" id="results" role="listbox" aria-label="Fundos disponíveis" hidden></ul>
+      </div>
+      <div class="pills" id="pills"></div>
+      <div class="quick" id="quick"></div>
     </div>
-  </header>
-
-  <div class="toolbar">
-    <div class="field">
-      <span class="lbl">Período</span>
-      <div class="segmented" id="period" role="group" aria-label="Janela de análise"></div>
-    </div>
-    <div class="field">
-      <span class="lbl">Benchmark</span>
-      <div class="toggles" id="benches"></div>
-    </div>
-    <span class="spacer"></span>
-    <button class="ghost-btn" id="reset">Limpar seleção</button>
   </div>
+</header>
 
-  <section class="picker" aria-label="Seleção de fundos">
-    <div class="picker-head">
-      <h2>Fundos</h2>
-      <span class="count" id="sel-count"></span>
+<div class="bar g">
+  <div class="w">
+    <nav id="nav" aria-label="Seções">
+      <a href="#resumo">Resumo</a><a href="#retorno">Retorno</a><a href="#risco">Risco</a><a href="#crises">Crises</a><a href="#diversificacao">Diversificação</a><a href="#carteira">Carteira</a><a href="#ficha">Custos e prazos</a><a href="#ranking">Ranking</a><a href="#notas">Notas</a>
+    </nav>
+    <div class="ctl">
+      <div class="seg" id="period" role="group" aria-label="Período"></div>
+      <div id="benches" style="display:flex;gap:6px"></div>
     </div>
-    <div class="selected" id="selected"></div>
-    <div class="search-wrap">
-      <input
-        id="search"
-        type="text"
-        role="combobox"
-        autocomplete="off"
-        aria-expanded="false"
-        aria-controls="results"
-        aria-autocomplete="list"
-        aria-label="Buscar fundo por nome ou gestora"
-        placeholder="Buscar fundo ou gestora…"
-      />
-      <ul class="results" id="results" role="listbox" aria-label="Fundos disponíveis" hidden></ul>
-    </div>
-    <p class="picker-hint" id="picker-hint"></p>
-  </section>
-
-  <section class="card">
-    <div class="card-head">
-      <h2>Retorno acumulado</h2>
-      <p id="chart-sub">—</p>
-    </div>
-    <div class="plot" id="plot-perf">
-      <div class="tip" id="tip"></div>
-    </div>
-    <div class="legend" id="legend"></div>
-  </section>
-
-  <section class="card">
-    <div class="card-head">
-      <h2>Risco e retorno</h2>
-      <p>Cada ponto é um ativo: volatilidade no eixo horizontal, retorno anualizado no vertical.</p>
-    </div>
-    <div class="plot" id="plot-scatter">
-      <div class="tip" id="tip-sc"></div>
-    </div>
-  </section>
-
-  <section class="card">
-    <div class="card-head">
-      <h2>Retorno</h2>
-      <p id="sub-retorno">—</p>
-    </div>
-    <div class="table-scroll">
-      <table id="tbl-retorno">
-        <thead></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <div class="empty" id="empty-retorno" hidden>Selecione ao menos um fundo ou benchmark.</div>
-  </section>
-
-  <section class="card">
-    <div class="card-head">
-      <h2>Posição na categoria ANBIMA</h2>
-      <p id="sub-categoria">—</p>
-    </div>
-    <div class="table-scroll">
-      <table id="tbl-categoria">
-        <thead></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <div class="empty" id="empty-categoria" hidden>Selecione ao menos um fundo.</div>
-  </section>
-
-  <section class="card">
-    <div class="card-head">
-      <div class="rc-left"><h2>Risco e consistência</h2>
-        <div class="segmented" id="rc-toggle" role="group" aria-label="Conjunto de métricas">
-          <button type="button" data-mode="risco">Risco</button>
-          <button type="button" data-mode="consistencia">Consistência</button>
-        </div></div>
-      <p id="rc-sub"></p>
-    </div>
-    <div class="rc-grid" id="rc-grid"></div>
-    <details class="rc-more"><summary>Ver todos os números em tabela</summary>
-      <div id="rc-risco">
-    <div class="table-scroll">
-      <table id="tbl-risco">
-        <thead></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <div class="empty" id="empty-risco" hidden>Selecione ao menos um fundo ou benchmark.</div>
-      </div>
-      <div id="rc-consistencia">
-    <div class="table-scroll">
-      <table id="tbl-consistencia">
-        <thead></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <div class="empty" id="empty-consistencia" hidden>Selecione ao menos um fundo ou benchmark.</div>
-      </div>
-    </details>
-  </section>
-
-  <section class="card">
-    <div class="card-head">
-      <h2>Drawdown</h2>
-      <p>Queda acumulada desde o topo anterior, dentro da janela.</p>
-    </div>
-    <div class="plot" id="plot-dd"></div>
-  </section>
-
-  <section class="card">
-    <div class="notes">
-      <div>
-        <h4>Retorno e CAGR</h4>
-        Retorno é a variação da cota entre o primeiro e o último pregão da janela. O CAGR anualiza
-        esse retorno por <code>(1+r)^(252/n)−1</code>, com <code>n</code> = número de retornos
-        diários. Em janelas curtas ele é uma projeção, não um resultado observado.
-      </div>
-      <div>
-        <h4>Sharpe, Sortino e Calmar</h4>
-        Sharpe e Sortino dividem o retorno acima do CDI por uma medida de risco: a volatilidade
-        cheia no primeiro, só a oscilação <em>abaixo</em> do CDI no segundo. Calmar divide o CAGR
-        inteiro, sem descontar o CDI, pelo drawdown máximo, e fica vazio quando a queda máxima é menor que 0,5% — a razão explodiria sem significar nada.
-      </div>
-      <div>
-        <h4>Contra o Ibovespa</h4>
-        Beta e tracking error vêm de retornos diários; a correlação, de retornos mensais. São as
-        convenções que reproduzem os números do <code>funds_indicators</code>, e há teste no
-        repositório que quebra se elas mudarem. Alfa é o de Jensen, anualizado. Em 30 dias
-        ficam vazias: são pregões de menos para estimar.
-      </div>
-      <div>
-        <h4>Captura de alta e de baixa</h4>
-        Quanto o fundo rendeu nos dias em que o Ibovespa subiu, sobre o que o índice rendeu nesses
-        mesmos dias — e o mesmo para os dias de queda. Na captura de baixa, menor é melhor, e
-        negativo significa que o fundo subiu enquanto o índice caía.
-      </div>
-      <div>
-        <h4>Drawdown e cauda</h4>
-        Máx DD é a maior queda de pico a vale na janela; DD atual é a distância até o topo hoje; sub
-        água é a maior sequência de pregões abaixo do topo anterior. VaR 95% é a perda diária
-        superada em apenas 5% dos pregões; CVaR é a perda média nesses piores dias.
-      </div>
-      <div>
-        <h4>Posição na categoria</h4>
-        "Top 6%" quer dizer que só 6% dos fundos da classe ANBIMA foram iguais ou melhores. As
-        janelas são as que a Economatica publica (1 mês, YTD, 12 meses e Sharpe de 1 ano), então
-        este bloco não muda com o seletor de período. As classes têm de 3,3 mil a 10,5 mil fundos.
-      </div>
-      <div>
-        <h4>Séries</h4>
-        Cotas de fundos e Ibovespa como divulgados pela Economatica. A curva do CDI é acumulada a
-        partir da taxa diária <code>(1+i)^(1/252)</code>, convenção do mercado brasileiro.
-      </div>
-    </div>
-  </section>
-
-  <footer class="disclaimer">
-    <strong>Fonte: Economatica.</strong> Séries de cotas de fundos CVM, Ibovespa e CDI.
-    Rentabilidade passada não é garantia de rentabilidade futura. Este material tem caráter
-    informativo e quantitativo e <strong>não constitui recomendação de investimento</strong>
-    (CVM Resolução 20/2021). Os valores não são deflacionados e não consideram tributação nem
-    taxas de entrada ou saída praticadas pelo distribuidor.
-  </footer>
+  </div>
 </div>
+
+<main>
+  <section id="resumo" class="g"><div class="w">
+    <div class="sh"><h2 id="t-resumo"></h2><p id="s-resumo"></p></div>
+    <div class="find" id="find"></div>
+    <div class="cards" id="cards"></div>
+  </div></section>
+
+  <section id="retorno" class="g"><div class="w">
+    <div>
+      <div class="bh"><h2>Retorno</h2><p id="s-perf"></p></div>
+      <div class="plot" id="p-perf"></div><div class="leg" id="leg"></div>
+    </div>
+    <div class="sc"><table class="stk" id="tb-retorno"></table></div>
+    <div>
+      <div class="bh row"><div><h3>Ano a ano e mês a mês</h3><p id="s-heat"></p></div>
+        <div class="seg" id="heatmode" role="group" aria-label="Valor mostrado"></div></div>
+      <div style="display:grid;gap:20px">
+        <div class="sc"><table class="heat stk" id="h-year"></table></div>
+        <div class="sc"><table class="heat stk" id="h-month"></table></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section id="risco" class="g"><div class="w">
+    <div class="sh"><h2>Risco</h2></div>
+    <div class="two">
+      <div><div class="bh"><h3>Quanto rendeu e quanto oscilou</h3><p>Mais alto rende mais, mais à direita oscila mais. A linha tracejada é o CDI.</p></div><div class="plot" id="p-sc"></div></div>
+      <div><div class="bh"><h3>Distância do topo</h3><p>Quanto cada fundo estava abaixo da própria máxima dentro do período.</p></div><div class="plot" id="p-dd"></div></div>
+    </div>
+    <div>
+      <div class="bh row"><div><h3 id="t-pan"></h3><p id="s-pan"></p></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><select id="ref" aria-label="Índice de referência"></select><div class="seg" id="panmode" role="group" aria-label="Conjunto de métricas"></div></div></div>
+      <div class="panels" id="panels"></div>
+      <details><summary>Ver todos os números em tabela</summary><div class="sc"><table class="stk" id="tb-risco"></table></div></details>
+    </div>
+    <div>
+      <div class="bh row"><div><h3>Mudou com o tempo?</h3><p id="s-roll"></p></div><div class="seg" id="rollmode" role="group" aria-label="Métrica móvel"></div></div>
+      <div class="plot" id="p-roll"></div>
+    </div>
+  </div></section>
+
+  <section id="crises" class="g"><div class="w">
+    <div class="bh row" style="margin:0"><div><h2>Crises</h2><p id="s-cr"></p></div><div class="seg" id="crmode" role="group" aria-label="Mercado de referência"></div></div>
+    <div class="sc"><table class="heat stk" id="h-cr"></table></div>
+    <div><div class="bh"><h3>A pior queda de cada fundo e o tempo até voltar</h3><p>Desde agosto de 2021. Trecho cheio: do topo ao fundo. Trecho claro: recuperação.</p></div><div class="dl" id="worst"></div></div>
+  </div></section>
+
+  <section id="diversificacao" class="g"><div class="w">
+    <div class="bh" style="margin:0"><h2>Diversificação</h2><p>Dois fundos que sobem e caem juntos, ou que têm os mesmos papéis, diversificam pouco.</p></div>
+    <div class="two">
+      <div><div class="bh"><h3>Correlação entre os retornos</h3><p id="s-corr"></p></div><div class="sc"><table class="heat mx stk" id="h-corr"></table></div></div>
+      <div><div class="bh"><h3>Carteira em comum</h3><p>Parte do patrimônio nos mesmos papéis, sem contar títulos públicos e caixa. Toque num par para ver quais.</p></div><div class="sc"><table class="heat mx stk" id="h-ov"></table></div></div>
+    </div>
+    <div class="common" id="common"></div>
+  </div></section>
+
+  <section id="carteira" class="g"><div class="w">
+    <div class="bh" style="margin:0"><h2>Carteira</h2><p>Posições abertas no fundo master, em % do patrimônio. A CVM permite omitir posições por alguns meses, então usamos maio de 2026, o último mês em geral completo. A carteira de hoje pode ser outra.</p></div>
+    <div class="ports" id="ports"></div>
+  </div></section>
+
+  <section id="ficha" class="g"><div class="w">
+    <div class="bh" style="margin:0"><h2>Custos, prazos e tamanho</h2><p>Cadastro da Economatica consultado em dezembro de 2026. Confirme no regulamento e com o distribuidor antes de decidir.</p></div>
+    <div class="sc"><table class="fi stk" id="tb-ficha"></table></div>
+  </div></section>
+
+  <section id="ranking" class="g"><div class="w">
+    <div class="bh" style="margin:0"><h2>Posição na categoria</h2><p id="s-rank"></p></div>
+    <div class="panels" id="rank"></div>
+  </div></section>
+
+  <section id="notas" class="g"><div class="w">
+    <h2>Como ler e o que pode enganar</h2>
+    <div class="notes">
+      <div><h3>Só sobreviventes</h3>Fundos fechados ou com cota parada não estão aqui. O conjunto parece melhor do que a indústria foi de fato.</div>
+      <div><h3>Sharpe é impreciso</h3>Com um ano de dados, a margem é de cerca de ±1. Dois fundos com Sharpe 0,3 e 0,9 em 12 meses não são distinguíveis. Prefira 5 anos.</div>
+      <div><h3>Período do próprio fundo</h3>Fundo mais novo que a janela é comparado ao CDI e à referência desde a estreia dele, e leva a marca “desde”. O retorno acumulado dele não cobre o mesmo tempo dos outros.</div>
+      <div><h3>Início da janela</h3>Os retornos partem da última cota até a data inicial. No ano, da última cota do ano anterior. O CAGR anualiza por 252 pregões; em 30 dias é só projeção.</div>
+      <div><h3>Referência de cada fundo</h3>Ações contra o Ibovespa, multimercados contra o IHFA (índice de hedge funds da Anbima), renda fixa contra o CDI. Exceções: Sparta Cíclico usa Ibovespa, Riza Daikon usa CDI e Western usa IMA-B. Dá para trocar na seção Risco.</div>
+      <div><h3>Contra a referência</h3>Beta e tracking error usam retornos diários. Alfa é o de Jensen, anualizado. Contra o CDI, que quase não oscila, beta e capturas não fazem sentido e ficam vazios.</div>
+      <div><h3>Sortino, Calmar e CVaR</h3>Sortino só conta como risco a oscilação abaixo do CDI. Calmar divide o retorno anualizado pela pior queda, e fica vazio se ela for menor que 0,5%. CVaR é a perda média nos 5% piores dias.</div>
+      <div><h3>Carteira</h3>Fundos que usam títulos públicos financiados passam de 100% do patrimônio: é alavancagem em juros, não erro. Futuros e opções não entram. Posições em fundos no exterior não podem ser abertas. Um papel e o BDR da mesma empresa contam como diferentes.</div>
+      <div><h3>Ranking</h3>“Top 6%” quer dizer que 6% dos fundos da classe Anbima foram iguais ou melhores. São janelas fixas, apuradas no início de dezembro, e não mudam com o período.</div>
+      <div><h3>Quem mudou de mãos</h3>Leto Corporate era JGP Corporate, Bradesco Reno Macro era Gávea Macro, Itaú Solana era Solana Ações. Parte do histórico foi feita por outra casa.</div>
+    </div>
+  </div></section>
+</main>
+<footer class="g"><div class="w"><b>Fonte: Economatica</b>, com cotas e carteiras entregues à CVM. Rentabilidade passada não garante rentabilidade futura. Material informativo e quantitativo, <b>não é recomendação de investimento</b> (Resolução CVM 20/2021). Retornos líquidos das taxas do fundo, sem descontar imposto nem taxa de saída.</div></footer>
 
 <script id="dataset" type="application/json">__DATA__</script>
 <script>
-  (function () {
-    'use strict';
+(function () {
+  'use strict';
+  var DATA = JSON.parse(document.getElementById('dataset').textContent);
+  var A = DATA.assets, CAL = DATA.dates, END = CAL.length - 1, MAX = 6;
+  var MS = CAL.map(function (d) { return Date.parse(d + 'T00:00:00Z'); });
+  var $ = function (id) { return document.getElementById(id); };
 
-    var DATA = JSON.parse(document.getElementById('dataset').textContent);
-    var SERIES_VARS = ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6'];
-    var MAX_FUNDS = 6;
+  /* cada ativo vira dois vetores densos (d = índice da data, v = cota) e um
+     vetor com o último valor conhecido em cada data (f) */
+  Object.keys(A).forEach(function (id) {
+    var a = A[id], d = [], v = [], f = new Array(CAL.length), last = null;
+    for (var i = 0; i < CAL.length; i++) {
+      var x = a.v[i - a.s];
+      if (x !== null && x !== undefined) { d.push(i); v.push(x); last = x; }
+      f[i] = last;
+    }
+    a.d = d; a.v = v; a.f = f;
+    a.has = {}; d.forEach(function (i) { a.has[i] = 1; });
+  });
 
-    /* O dataset guarda cada ativo como índice inicial + valores alinhados ao
-       calendário-mestre (null nos dias sem cota). Aqui isso vira dois vetores
-       densos: d = índices do calendário, v = cotas. */
-    Object.keys(DATA.assets).forEach(function (id) {
-      var a = DATA.assets[id];
-      var raw = a.v;
-      var d = [];
-      var v = [];
-      for (var i = 0; i < raw.length; i++) {
-        if (raw[i] !== null) {
-          d.push(a.s + i);
-          v.push(raw[i]);
+  var PERIODS = [['30d', '30 dias', 'Em 30 dias', '30d'], ['ytd', '2026', 'Em 2026'], ['12m', '12 meses', 'Em 12 meses', '12m'], ['5a', '5 anos', 'Em 5 anos', '5a']];
+  PERIODS[1][1] = DATA.asof.slice(0, 4); PERIODS[1][2] = 'Em ' + DATA.asof.slice(0, 4);
+  var BENCHES = [['CDI', 'CDI', '2 4', 'var(--b-cdi)'], ['IBOV', 'Ibovespa', '7 3', 'var(--b-ibov)']];
+  var RNAME = { IBOV: 'Ibovespa', IHFA: 'IHFA', CDI: 'CDI', IMAB: 'IMA-B' };
+  var S = { period: '12m', funds: [], slots: {}, bench: { CDI: true, IBOV: true }, heat: 'ret', pan: 'risco', roll: 'exc', cr: 'IBOV', ref: 'auto', pair: null, sort: {} };
+  var KEY = 'comparador-fundos-1';
+
+  function add(id) {
+    if (!A[id] || !A[id].cat || S.funds.indexOf(id) >= 0 || S.funds.length >= MAX) return false;
+    var used = S.funds.map(function (f) { return S.slots[f]; }), k = 0;
+    while (used.indexOf(k) >= 0) k++;
+    S.slots[id] = k; S.funds.push(id); return true;
+  }
+  function drop(id) { S.funds = S.funds.filter(function (f) { return f !== id; }); delete S.slots[id]; S.pair = null; }
+  function color(id) { return 'var(--s' + (S.slots[id] + 1) + ')'; }
+  try {
+    var sv = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (sv && Array.isArray(sv.funds)) {
+      sv.funds.forEach(add);
+      if (PERIODS.some(function (p) { return p[0] === sv.period; })) S.period = sv.period;
+    }
+  } catch (e) { /* sem armazenamento: começa do padrão */ }
+  if (!S.funds.length) DATA.defaults.forEach(add);
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ funds: S.funds, period: S.period })); } catch (e) { /* ok */ } }
+
+  /* ---------- formatos ---------- */
+  var MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  function bad(v) { return v === null || v === undefined || !isFinite(v); }
+  function num(v, k) { return bad(v) ? '–' : v.toFixed(k).replace(/^-(0(\.0+)?)$/, '$1').replace('-', '−').replace('.', ','); }
+  function pct(v, k) { k = k === undefined ? 1 : k; if (bad(v)) return '–'; var t = num(v, k); return (v > 0 && !/^0(,0+)?$/.test(t) ? '+' : '') + t + '%'; }
+  function plain(v, k) { return bad(v) ? '–' : num(v, k === undefined ? 1 : k) + '%'; }
+  function dBR(i) { var p = i.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function dM(i) { var p = i.split('-'); return MES[+p[1] - 1] + '/' + p[0].slice(2); }
+  function dD(i) { var p = i.split('-'); return +p[2] + ' ' + MES[+p[1] - 1]; }
+  function money(m) { if (bad(m)) return '–'; var a = Math.abs(m), s = m < 0 ? '−' : ''; return 'R$ ' + s + (a >= 1000 ? num(a / 1000, 1) + ' bi' : a >= 1 ? num(a, a < 10 ? 1 : 0) + ' mi' : num(a * 1000, 0) + ' mil'); }
+  function reais(v) { return 'R$ ' + Number(v).toLocaleString('pt-BR'); }
+  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x !== undefined && x !== null) n.textContent = x; return n; }
+  function kids(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
+  function svg(t, a) { var n = document.createElementNS('http://www.w3.org/2000/svg', t); for (var k in a) n.setAttribute(k, a[k]); return n; }
+  function clear(n) { n.textContent = ''; return n; }
+  function text(id, t) { $(id).textContent = t; }
+
+  /* ---------- estatística ---------- */
+  function avg(x) { var t = 0; for (var i = 0; i < x.length; i++) t += x[i]; return x.length ? t / x.length : 0; }
+  function cov(x, y) { if (x.length < 2) return 0; var a = avg(x), b = avg(y), t = 0; for (var i = 0; i < x.length; i++) t += (x[i] - a) * (y[i] - b); return t / (x.length - 1); }
+  function sd(x) { return Math.sqrt(cov(x, x)); }
+  function comp(x) { var f = 1; x.forEach(function (r) { f *= 1 + r; }); return f - 1; }
+
+  /* base da janela: última data até o limite, convenção de mercado */
+  function startOf(p) {
+    var l = new Date(MS[END]), y = l.getUTCFullYear(), m = l.getUTCMonth(), d = l.getUTCDate();
+    var lim = p === '30d' ? MS[END] - 30 * 864e5 : p === 'ytd' ? Date.UTC(y - 1, 11, 31) : Date.UTC(y - (p === '12m' ? 1 : 5), m, d);
+    var i = 0; while (i < END && MS[i + 1] <= lim) i++;
+    return i;
+  }
+  function slice(id, from) {
+    var a = A[id], d = [], v = [];
+    for (var i = 0; i < a.d.length; i++) if (a.d[i] >= from) { d.push(a.d[i]); v.push(a.v[i]); }
+    /* sem cota exata na base, vale a última anterior */
+    if (d.length && d[0] > from && a.f[from] !== null) { d.unshift(from); v.unshift(a.f[from]); }
+    return v.length > 1 ? { id: id, d: d, v: v } : null;
+  }
+  function refOf(id) { return S.ref === 'auto' ? A[id].ref || 'IBOV' : S.ref; }
+
+  /* Tudo que é comparação (CDI ou referência) usa as datas do próprio fundo. */
+  function metrics(s, refId) {
+    var n = s.v.length, k = n - 1, r = [], i;
+    for (i = 1; i < n; i++) r.push(s.v[i] / s.v[i - 1] - 1);
+    var a0 = s.d[0], a1 = s.d[k], C = A.CDI.f;
+    var ann = function (g, m) { return Math.pow(g, 252 / m) - 1; };
+    var cum = s.v[k] / s.v[0] - 1, cagr = ann(1 + cum, k), vol = sd(r) * Math.sqrt(252);
+    var cdi = C[a1] / C[a0] - 1, cdiA = ann(1 + cdi, k);
+    var peak = s.v[0], mdd = 0, dd = [], u = 0, um = 0;
+    s.v.forEach(function (x) { if (x >= peak) { peak = x; u = 0; } else { u++; if (u > um) um = u; } var q = x / peak - 1; dd.push(q * 100); if (q < mdd) mdd = q; });
+    var ds = [];
+    for (i = 1; i < n; i++) { var e = r[i - 1] - (C[s.d[i]] / C[s.d[i - 1]] - 1); ds.push(e < 0 ? e * e : 0); }
+    var down = Math.sqrt(avg(ds) * 252);
+    var o = { cum: cum * 100, cagr: cagr * 100, vol: vol * 100, cdi: cdi * 100, n: n, yrs: k / 252, dd: dd, maxdd: mdd * 100, curdd: dd[k], under: um,
+      pcdi: cum > 0 && cdi > 1e-9 ? cum / cdi * 100 : null, sharpe: vol > 1e-9 ? (cagr - cdiA) / vol : null,
+      sortino: down > 1e-9 ? (cagr - cdiA) / down : null, calmar: mdd < -.005 ? cagr / -mdd : null };
+    if (s.id === 'CDI') o.sharpe = o.sortino = o.calmar = o.pcdi = null;
+    if (k >= 20) { var so = r.slice().sort(function (x, y) { return x - y; }), c = Math.max(1, Math.floor(k * .05)); o.var95 = so[c - 1] * 100; o.cvar = avg(so.slice(0, c)) * 100; }
+    var mr = monthly(s); if (mr.length >= 3) o.posm = mr.filter(function (x) { return x > 0; }).length / mr.length * 100;
+    o.ref = refId;
+    if (refId && refId !== s.id && k > 20) {
+      var B = A[refId], x = [], y = [], f0 = null, f1 = null;
+      for (i = 1; i < n; i++) if (B.has[s.d[i]] && B.has[s.d[i - 1]]) { x.push(r[i - 1]); y.push(B.f[s.d[i]] / B.f[s.d[i - 1]] - 1); }
+      for (i = 0; i < n; i++) if (B.has[s.d[i]]) { if (f0 === null) f0 = i; f1 = i; }
+      if (x.length > 20) {
+        var m = f1 - f0, fa = ann(s.v[f1] / s.v[f0], m), ra = ann(B.f[s.d[f1]] / B.f[s.d[f0]], m), ca = ann(C[s.d[f1]] / C[s.d[f0]], m);
+        o.te = sd(x.map(function (q, j) { return q - y[j]; })) * Math.sqrt(252) * 100;
+        if (refId === 'CDI') o.alpha = (fa - ca) * 100;
+        else {
+          o.beta = cov(x, y) / cov(y, y);
+          o.alpha = (fa - ca - o.beta * (ra - ca)) * 100;
+          var ux = [], uy = [], dx = [], dy = [];
+          y.forEach(function (q, j) { if (q > 0) { ux.push(x[j]); uy.push(q); } else if (q < 0) { dx.push(x[j]); dy.push(q); } });
+          o.up = comp(ux) / comp(uy) * 100; o.dn = comp(dx) / comp(dy) * 100;
         }
+        if (o.te > 1e-7) o.info = (fa - ra) * 100 / o.te;
       }
-      a.d = d;
-      a.v = v;
+    }
+    return o;
+  }
+  function monthly(s) {
+    var last = {}, ks = []; s.d.forEach(function (i, j) { var k = CAL[i].slice(0, 7); if (!(k in last)) ks.push(k); last[k] = s.v[j]; });
+    var o = []; for (var j = 1; j < ks.length; j++) o.push(last[ks[j]] / last[ks[j - 1]] - 1); return o;
+  }
+
+  function rows() {
+    var from = startOf(S.period), out = [];
+    S.funds.forEach(function (id) { var s = slice(id, from); if (s) out.push({ id: id, name: A[id].name, fund: true, color: color(id), dash: '', s: s, m: metrics(s, refOf(id)), since: s.d[0] > from ? CAL[s.d[0]] : null }); });
+    BENCHES.forEach(function (b) { if (S.bench[b[0]]) { var s = slice(b[0], from); out.push({ id: b[0], name: b[1], fund: false, color: b[3], dash: b[2], s: s, m: metrics(s, null) }); } });
+    return out;
+  }
+
+  /* ---------- gráficos ---------- */
+  function ticks(lo, hi, n) {
+    var sp = hi - lo; if (!(sp > 0)) return [lo];
+    var raw = sp / n, mg = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), q = raw / mg, st = (q >= 5 ? 10 : q >= 2 ? 5 : q >= 1 ? 2 : 1) * mg, o = [];
+    for (var t = Math.ceil(lo / st - 1e-9) * st; t <= hi + st * 1e-6; t += st) o.push(Math.round(t / st) * st);
+    return o;
+  }
+  function spread(a, top, bot, gap) {
+    a.sort(function (x, y) { return x.y - y.y; });
+    for (var i = 1; i < a.length; i++) if (a[i].y - a[i - 1].y < gap) a[i].y = a[i - 1].y + gap;
+    if (a.length) { var o = a[a.length - 1].y - bot; if (o > 0) { a[a.length - 1].y -= o; for (i = a.length - 2; i >= 0; i--) if (a[i + 1].y - a[i].y < gap) a[i].y = a[i + 1].y - gap; } }
+    return a;
+  }
+  /* séries: {name,color,dash,d:[índices],v:[valores],end:texto} */
+  function lines(host, ss, o) {
+    clear(host);
+    ss = ss.filter(function (s) { return s.d.length > 1; });
+    if (!ss.length) { host.appendChild(el('p', 'empty', o.empty || 'Escolha ao menos um fundo.')); return; }
+    var w = host.clientWidth || 700, h = o.h(w), L = 46, R = 62, T = 10, B = 26;
+    var i0 = o.from, x0 = MS[i0], xs = Math.max(1, MS[END] - x0), lo = Infinity, hi = -Infinity;
+    ss.forEach(function (s) { s.v.forEach(function (v) { if (v < lo) lo = v; if (v > hi) hi = v; }); });
+    if (o.zeroTop) { hi = 0; lo = Math.min(lo * 1.08, -.5); } else { var p = Math.max(.02, (hi - lo) * .08); lo -= p; hi += p; }
+    var X = function (i) { return L + (MS[i] - x0) / xs * (w - L - R); }, Y = function (v) { return T + (1 - (v - lo) / (hi - lo)) * (h - T - B); };
+    var g = svg('svg', { viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': o.label });
+    var tk = ticks(lo, hi, h > 260 ? 5 : 4), kd = tk.length > 1 && tk[1] - tk[0] < 1 ? (tk[1] - tk[0] < .1 ? 2 : 1) : 0;
+    tk.forEach(function (t) {
+      g.appendChild(svg('line', { class: Math.abs(t - (o.zero || 0)) < 1e-9 ? 'zl' : 'gl', x1: L, x2: w - R, y1: Y(t), y2: Y(t) }));
+      var q = svg('text', { class: 'tick', x: L - 8, y: Y(t) + 4, 'text-anchor': 'end' }); q.textContent = num(t, kd) + (o.unit || ''); g.appendChild(q);
     });
-
-    var PERIODS = [
-      { id: '30d', label: '30 dias' },
-      { id: 'ytd', label: 'YTD' },
-      { id: '12m', label: '12 meses' },
-      { id: '5a', label: '5 anos' }
-    ];
-
-    var BENCHES = [
-      { id: 'IBOV', label: 'Ibovespa', dash: '7 3', varName: '--b-ibov' },
-      { id: 'CDI', label: 'CDI', dash: '2 3', varName: '--b-cdi' }
-    ];
-
-    var state = {
-      period: '12m',
-      funds: [],
-      /* fund_id -> slot de cor. O slot é fixo enquanto o fundo estiver na
-         seleção: tirar um fundo não pode repintar os que ficaram. */
-      slots: {},
-      benches: { IBOV: true, CDI: true },
-      panel: 'risco',
-      sorts: {}
-    };
-
-    function addFund(id) {
-      if (state.funds.indexOf(id) >= 0 || state.funds.length >= MAX_FUNDS) return false;
-      var used = {};
-      state.funds.forEach(function (f) {
-        used[state.slots[f]] = true;
-      });
-      var slot = 0;
-      while (used[slot]) slot++;
-      state.slots[id] = slot;
-      state.funds.push(id);
-      return true;
+    var nx = w < 520 ? 3 : w < 800 ? 5 : 7, short = xs / 864e5 < 130;
+    /* rótulos no primeiro pregão do mês, em passo regular */
+    var xt = [], j;
+    if (short) for (j = 0; j < nx; j++) xt.push(Math.round(i0 + (END - i0) * j / nx));
+    else { var mo = []; for (j = i0 + 1; j <= END; j++) if (CAL[j].slice(0, 7) !== CAL[j - 1].slice(0, 7)) mo.push(j); var st = Math.ceil(mo.length / nx); if (mo.length > 24) st = Math.ceil(st / 6) * 6; for (j = 0; j < mo.length; j += st) if (X(mo[j]) < w - R - 16) xt.push(mo[j]); }
+    for (j = 0; j < xt.length; j++) {
+      var ix = xt[j], q = svg('text', { class: 'tick', x: X(ix), y: h - 7, 'text-anchor': X(ix) < L + 20 ? 'start' : 'middle' });
+      q.textContent = (short ? dD : dM)(CAL[ix]); g.appendChild(q);
     }
-
-    function removeFund(id) {
-      var at = state.funds.indexOf(id);
-      if (at < 0) return;
-      state.funds.splice(at, 1);
-      delete state.slots[id];
-    }
-
-    function colorOf(id) {
-      return 'var(' + SERIES_VARS[(state.slots[id] || 0) % SERIES_VARS.length] + ')';
-    }
-
-    (DATA.defaults || []).forEach(addFund);
-
-    /* ---------------- dates & windows ---------------- */
-
-    var CAL = DATA.dates;
-    var CAL_MS = CAL.map(function (d) {
-      return Date.parse(d + 'T00:00:00Z');
+    ss.forEach(function (s) {
+      var d = s.v.map(function (v, k) { return (k ? 'L' : 'M') + X(s.d[k]).toFixed(1) + ' ' + Y(v).toFixed(1); }).join('');
+      if (!s.dash) g.appendChild(svg('path', { class: 'halo', d: d }));
+      g.appendChild(svg('path', { class: 'ln', d: d, stroke: s.color, 'stroke-dasharray': s.dash || 'none' }));
     });
-    var LAST_MS = CAL_MS[CAL_MS.length - 1];
-
-    function windowStartMs(period) {
-      var last = new Date(LAST_MS);
-      if (period === '30d') return LAST_MS - 30 * 864e5;
-      if (period === 'ytd') return Date.UTC(last.getUTCFullYear(), 0, 1);
-      if (period === '12m')
-        return Date.UTC(last.getUTCFullYear() - 1, last.getUTCMonth(), last.getUTCDate());
-      return Date.UTC(last.getUTCFullYear() - 5, last.getUTCMonth(), last.getUTCDate());
-    }
-
-    /* Índices do calendário-mestre dentro da janela. O corte é aberto no início
-       — primeiro pregão estritamente após a data-limite —, mesma convenção do
-       risk_stats da Economatica. */
-    function calWindow(period) {
-      var from = windowStartMs(period);
-      var i = 0;
-      while (i < CAL_MS.length && CAL_MS[i] <= from) i++;
-      if (i >= CAL_MS.length) i = CAL_MS.length - 1;
-      return { start: i, from: from };
-    }
-
-    function fmtDate(iso) {
-      var p = iso.split('-');
-      return p[2] + '/' + p[1] + '/' + p[0];
-    }
-
-    var MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-
-    function fmtDateShort(iso) {
-      var p = iso.split('-');
-      return MESES[+p[1] - 1] + '/' + p[0].slice(2);
-    }
-
-    function fmtDayMonth(iso) {
-      var p = iso.split('-');
-      return p[2] + '/' + MESES[+p[1] - 1];
-    }
-
-    /* Numa janela de 30 dias todo rótulo vira "jul/26"; aí o dia é que informa. */
-    function tickFormatter(spanMs) {
-      return spanMs / 864e5 < 130 ? fmtDayMonth : fmtDateShort;
-    }
-
-    function fmtPct(v, digits) {
-      if (v === null || v === undefined || !isFinite(v)) return '—';
-      var d = digits === undefined ? 1 : digits;
-      return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d).replace('.', ',') + '%';
-    }
-
-    function fmtPlain(v, digits) {
-      if (v === null || v === undefined || !isFinite(v)) return '—';
-      var d = digits === undefined ? 1 : digits;
-      /* Sem isto, -0,004 apareceria como "-0,00". */
-      return v.toFixed(d).replace(/^-(0(\.0+)?)$/, '$1').replace('.', ',');
-    }
-
-    /* ---------------- series & metrics ---------------- */
-
-    /* Cada ativo guarda os índices do calendário em que tem cota (d) e os valores (v). */
-    function slice(assetId, period) {
-      var a = DATA.assets[assetId];
-      if (!a) return null;
-      var w = calWindow(period);
-      var d = [];
-      var v = [];
-      for (var i = 0; i < a.d.length; i++) {
-        if (a.d[i] >= w.start) {
-          d.push(a.d[i]);
-          v.push(a.v[i]);
-        }
-      }
-      if (v.length < 2) return null;
-      return { id: assetId, name: a.name, d: d, v: v, base: v[0] };
-    }
-
-    /* Retornos diários do ativo e do comparador nos pregões em que os dois têm
-       cota. Sem o pareamento, beta e tracking error misturariam dias diferentes. */
-    function pairedReturns(a, b) {
-      var mb = {};
-      for (var i = 0; i < b.d.length; i++) mb[b.d[i]] = b.v[i];
-      var ra = [];
-      var rb = [];
-      for (var j = 1; j < a.d.length; j++) {
-        var p = a.d[j - 1];
-        var q = a.d[j];
-        if (mb[p] === undefined || mb[q] === undefined) continue;
-        ra.push(a.v[j] / a.v[j - 1] - 1);
-        rb.push(mb[q] / mb[p] - 1);
-      }
-      return { a: ra, b: rb };
-    }
-
-    /* Retornos mensais, pela última cota de cada mês. */
-    function monthlyReturns(s) {
-      var last = {};
-      var order = [];
-      for (var i = 0; i < s.d.length; i++) {
-        var key = CAL[s.d[i]].slice(0, 7);
-        if (last[key] === undefined) order.push(key);
-        last[key] = s.v[i];
-      }
-      var out = [];
-      for (var j = 1; j < order.length; j++) out.push(last[order[j]] / last[order[j - 1]] - 1);
-      return out;
-    }
-
-    function avg(x) {
-      var t = 0;
-      for (var i = 0; i < x.length; i++) t += x[i];
-      return x.length ? t / x.length : 0;
-    }
-
-    function stdev(x) {
-      if (x.length < 2) return 0;
-      var m = avg(x);
-      var acc = 0;
-      for (var i = 0; i < x.length; i++) acc += (x[i] - m) * (x[i] - m);
-      return Math.sqrt(acc / (x.length - 1));
-    }
-
-    function covar(x, y) {
-      if (x.length < 2) return 0;
-      var mx = avg(x);
-      var my = avg(y);
-      var acc = 0;
-      for (var i = 0; i < x.length; i++) acc += (x[i] - mx) * (y[i] - my);
-      return acc / (x.length - 1);
-    }
-
-    function compound(x) {
-      var f = 1;
-      for (var i = 0; i < x.length; i++) f *= 1 + x[i];
-      return f - 1;
-    }
-
-    function metrics(s, ctx) {
-      var n = s.v.length;
-      var cum = s.v[n - 1] / s.v[0] - 1;
-      var rets = [];
-      for (var i = 1; i < n; i++) rets.push(s.v[i] / s.v[i - 1] - 1);
-      var k = rets.length;
-
-      var cagr = Math.pow(1 + cum, 252 / k) - 1;
-      var vol = stdev(rets) * Math.sqrt(252);
-      var cdiCagr = ctx.cdiCagr;
-
-      /* Drawdown: a série inteira, a pior queda, a queda corrente e o maior
-         tempo que o fundo passou abaixo do topo anterior. */
-      var peak = s.v[0];
-      var maxdd = 0;
-      var ddSeries = new Array(n);
-      var under = 0;
-      var longestUnder = 0;
-      for (var p = 0; p < n; p++) {
-        if (s.v[p] >= peak) {
-          peak = s.v[p];
-          under = 0;
-        } else {
-          under++;
-          if (under > longestUnder) longestUnder = under;
-        }
-        var dd = s.v[p] / peak - 1;
-        ddSeries[p] = dd;
-        if (dd < maxdd) maxdd = dd;
-      }
-
-      var sharpe = vol > 1e-9 && cdiCagr !== null ? (cagr - cdiCagr) / vol : null;
-      /* Calmar sobre drawdown ínfimo explode: um fundo de crédito que caiu
-         0,05% viraria Calmar 200. Abaixo de meio ponto a razão não informa. */
-      var calmar = maxdd < -0.005 ? cagr / -maxdd : null;
-
-      /* Sortino: só a oscilação abaixo do CDI entra como risco. */
-      var sortino = null;
-      if (ctx.cdi) {
-        var pc = pairedReturns(s, ctx.cdi);
-        var downsq = [];
-        for (var q = 0; q < pc.a.length; q++) {
-          var ex = pc.a[q] - pc.b[q];
-          downsq.push(ex < 0 ? ex * ex : 0);
-        }
-        var dside = Math.sqrt(avg(downsq)) * Math.sqrt(252);
-        if (dside > 1e-9 && cdiCagr !== null) sortino = (cagr - cdiCagr) / dside;
-      }
-
-      /* Contra o Ibovespa: beta, alfa de Jensen, tracking error e captura.
-         Beta e TE em frequência diária, correlação em mensal — é assim que os
-         números da Economatica fecham. */
-      var beta = null, alpha = null, te = null, info = null;
-      var upCap = null, downCap = null, corr = null;
-      if (ctx.ibov) {
-        var pi = pairedReturns(s, ctx.ibov);
-        if (pi.a.length > 20) {
-          var vb = covar(pi.b, pi.b);
-          if (vb > 1e-12) beta = covar(pi.a, pi.b) / vb;
-          var diff = [], upA = [], upB = [], dnA = [], dnB = [];
-          for (var r = 0; r < pi.a.length; r++) {
-            diff.push(pi.a[r] - pi.b[r]);
-            if (pi.b[r] > 0) {
-              upA.push(pi.a[r]);
-              upB.push(pi.b[r]);
-            } else if (pi.b[r] < 0) {
-              dnA.push(pi.a[r]);
-              dnB.push(pi.b[r]);
-            }
-          }
-          te = stdev(diff) * Math.sqrt(252);
-          if (beta !== null && cdiCagr !== null && ctx.ibovCagr !== null) {
-            alpha = cagr - (cdiCagr + beta * (ctx.ibovCagr - cdiCagr));
-          }
-          if (te > 1e-9 && ctx.ibovCagr !== null) info = (cagr - ctx.ibovCagr) / te;
-          var ub = compound(upB);
-          var db = compound(dnB);
-          if (Math.abs(ub) > 1e-9) upCap = (compound(upA) / ub) * 100;
-          if (Math.abs(db) > 1e-9) downCap = (compound(dnA) / db) * 100;
-        }
-        var ma = monthlyReturns(s);
-        var mi = monthlyReturns(ctx.ibov);
-        var mn = Math.min(ma.length, mi.length);
-        if (mn >= 6) {
-          var xa = ma.slice(ma.length - mn);
-          var xb = mi.slice(mi.length - mn);
-          var den = stdev(xa) * stdev(xb);
-          if (den > 1e-12) corr = covar(xa, xb) / den;
-        }
-      }
-
-      /* Perda de cauda: o pior 5% dos dias, e a média desses dias. */
-      var var95 = null, cvar95 = null;
-      if (k >= 20) {
-        var sorted = rets.slice().sort(function (x, y) {
-          return x - y;
-        });
-        var cut = Math.max(1, Math.floor(sorted.length * 0.05));
-        var95 = sorted[cut - 1] * 100;
-        cvar95 = avg(sorted.slice(0, cut)) * 100;
-      }
-
-      var mrets = monthlyReturns(s);
-      var posM = null;
-      if (mrets.length >= 3) {
-        var pos = 0;
-        for (var t = 0; t < mrets.length; t++) if (mrets[t] > 0) pos++;
-        posM = (pos / mrets.length) * 100;
-      }
-
-      return {
-        cum: cum * 100,
-        cagr: cagr * 100,
-        vol: vol * 100,
-        sharpe: sharpe,
-        sortino: sortino,
-        calmar: calmar,
-        beta: beta,
-        alpha: alpha === null ? null : alpha * 100,
-        corr: corr,
-        te: te === null ? null : te * 100,
-        info: info,
-        upCap: upCap,
-        downCap: downCap,
-        var95: var95,
-        cvar95: cvar95,
-        maxdd: maxdd * 100,
-        curdd: ddSeries[n - 1] * 100,
-        under: longestUnder,
-        posM: posM,
-        dd: ddSeries,
-        days: n
-      };
-    }
-
-    /* ---------------- posição na categoria ---------------- */
-
-    /* O ranking tem janelas próprias, as que a Economatica publica, e por isso
-       não acompanha o seletor de período. */
-    function peerFor(id, key) {
-      var a = DATA.assets[id];
-      if (!a || !a.top) return null;
-      var top = a.top[key];
-      if (top === undefined || top === null) return null;
-      var n = DATA.peerTotals && DATA.peerTotals[a.cls] ? DATA.peerTotals[a.cls][key] : null;
-      return { cls: a.cls, top: top * 100, n: n, quartile: Math.max(1, Math.min(4, Math.ceil(top * 4))) };
-    }
-
-    function peerSubtitle(rows) {
-      var ds = rows
-        .map(function (r) { return DATA.assets[r.id].off && DATA.assets[r.id].off.asof; })
-        .filter(Boolean)
-        .sort();
-      if (!ds.length) return 'Janelas fixas da Economatica';
-      var a = fmtDate(ds[0]);
-      var b = fmtDate(ds[ds.length - 1]);
-      return 'Janelas fixas da Economatica · métricas de ' + (a === b ? a : a + ' a ' + b);
-    }
-
-    /* ---------------- selection model ---------------- */
-
-    function activeRows() {
-      var period = state.period;
-      var cdiSlice = slice('CDI', period);
-      var ibovSlice = slice('IBOV', period);
-
-      function cagrOf(sl) {
-        if (!sl || sl.v.length < 2) return null;
-        var cn = sl.v.length;
-        return Math.pow(sl.v[cn - 1] / sl.v[0], 252 / (cn - 1)) - 1;
-      }
-      var cdiCagr = cagrOf(cdiSlice);
-
-      /* Os comparadores vão junto para dentro do cálculo: beta, alfa, captura e
-         tracking error não existem sem a série do Ibovespa ao lado. */
-      var ctx = {
-        cdi: cdiSlice,
-        ibov: ibovSlice,
-        cdiCagr: cdiCagr,
-        ibovCagr: cagrOf(ibovSlice)
-      };
-
-      /* Um fundo mais novo que a janela entra no gráfico só a partir da própria
-         estreia. O retorno dele não cobre o mesmo período dos outros, então a
-         tabela avisa desde quando ele existe. */
-      var winStart = calWindow(period).start;
-
-      var rows = [];
-      state.funds.forEach(function (id) {
-        var s = slice(id, period);
-        if (!s) return;
-        var m = metrics(s, ctx);
-        rows.push({
-          id: id,
-          kind: 'fund',
-          name: DATA.assets[id].name,
-          meta: DATA.assets[id].manager || '',
-          since: s.d[0] > winStart ? CAL[s.d[0]] : null,
-          color: colorOf(id),
-          dash: '',
-          s: s,
-          m: m
-        });
-      });
-
-      BENCHES.forEach(function (b) {
-        if (!state.benches[b.id]) return;
-        var s = slice(b.id, period);
-        if (!s) return;
-        var m = metrics(s, ctx);
-        rows.push({
-          id: b.id,
-          kind: 'bench',
-          name: b.label,
-          meta: b.id === 'CDI' ? 'Taxa DI acumulada' : 'Índice B3',
-          color: 'var(' + b.varName + ')',
-          dash: b.dash,
-          s: s,
-          m: m
-        });
-      });
-
-      /* % do CDI usa o CDI do próprio período, mesmo quando ele não está no gráfico. */
-      var cdiCum = null;
-      if (cdiSlice) {
-        var cl = cdiSlice.v.length;
-        cdiCum = (cdiSlice.v[cl - 1] / cdiSlice.v[0] - 1) * 100;
-      }
-      /* "% do CDI" só faz sentido com retorno positivo — num período de queda a
-         razão vira um número negativo que não quer dizer nada. */
-      rows.forEach(function (r) {
-        var comparable = cdiCum !== null && cdiCum > 1e-9 && r.m.cum > 0;
-        r.pctCdi = comparable ? (r.m.cum / cdiCum) * 100 : null;
-      });
-
-      return { rows: rows, cdiCagr: cdiCagr, cdiCum: cdiCum };
-    }
-
-    /* ---------------- SVG helpers ---------------- */
-
-    var SVGNS = 'http://www.w3.org/2000/svg';
-
-    function el(name, attrs) {
-      var node = document.createElementNS(SVGNS, name);
-      if (attrs)
-        Object.keys(attrs).forEach(function (k) {
-          node.setAttribute(k, attrs[k]);
-        });
-      return node;
-    }
-
-    /* Empurra rótulos sobrepostos para baixo e reencaixa o bloco na área útil,
-       para que várias séries com valor parecido continuem legíveis. */
-    function spreadLabels(items, top, bottom, gap) {
-      items.sort(function (a, b) {
-        return a.y - b.y;
-      });
-      for (var i = 1; i < items.length; i++) {
-        if (items[i].y - items[i - 1].y < gap) items[i].y = items[i - 1].y + gap;
-      }
-      if (!items.length) return items;
-      var over = items[items.length - 1].y - bottom;
-      if (over > 0)
-        items.forEach(function (it) {
-          it.y -= over;
-        });
-      var under = top - items[0].y;
-      if (under > 0)
-        items.forEach(function (it) {
-          it.y += under;
-        });
-      return items;
-    }
-
-    function niceTicks(min, max, count) {
-      var span = max - min;
-      if (!(span > 0)) return [min];
-      var raw = span / count;
-      var mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
-      var norm = raw / mag;
-      var step = (norm >= 5 ? 10 : norm >= 2 ? 5 : norm >= 1 ? 2 : 1) * mag;
-      var out = [];
-      var t = Math.ceil(min / step) * step;
-      for (; t <= max + step * 1e-6; t += step) out.push(Math.round(t / step) * step);
-      return out;
-    }
-
-    /* ---------------- performance chart ---------------- */
-
-    var plotEl = document.getElementById('plot-perf');
-    var tipEl = document.getElementById('tip');
-    var perfGeom = null;
-
-    function drawPerf(rows) {
-      var old = plotEl.querySelector('svg');
-      if (old) old.remove();
-
-      var w = plotEl.clientWidth || 900;
-      var h = Math.max(260, Math.min(400, Math.round(w * 0.4)));
-      var padL = 46;
-      var padR = 62;
-      var padT = 12;
-      var padB = 26;
-
-      var svg = el('svg', {
-        viewBox: '0 0 ' + w + ' ' + h,
-        role: 'img',
-        'aria-label': 'Retorno acumulado dos ativos selecionados, base 100'
-      });
-
-      if (!rows.length) {
-        plotEl.appendChild(svg);
-        perfGeom = null;
-        return;
-      }
-
-      var w0 = calWindow(state.period);
-      var x0ms = CAL_MS[w0.start];
-      var x1ms = LAST_MS;
-      var spanMs = Math.max(1, x1ms - x0ms);
-
-      function X(ms) {
-        return padL + ((ms - x0ms) / spanMs) * (w - padL - padR);
-      }
-
-      var lo = Infinity;
-      var hi = -Infinity;
-      rows.forEach(function (r) {
-        for (var i = 0; i < r.s.v.length; i++) {
-          var val = (r.s.v[i] / r.s.base) * 100;
-          if (val < lo) lo = val;
-          if (val > hi) hi = val;
-        }
-      });
-      var pad = Math.max(0.6, (hi - lo) * 0.12);
-      lo -= pad;
-      hi += pad;
-
-      function Y(val) {
-        return padT + (1 - (val - lo) / (hi - lo)) * (h - padT - padB);
-      }
-
-      var ticks = niceTicks(lo, hi, 5);
-      ticks.forEach(function (t) {
-        var y = Y(t);
-        svg.appendChild(
-          el('line', {
-            class: Math.abs(t - 100) < 1e-9 ? 'zeroline' : 'gridline',
-            x1: padL,
-            x2: w - padR,
-            y1: y,
-            y2: y
-          })
-        );
-        var lb = el('text', { class: 'tick', x: padL - 8, y: y + 3.5, 'text-anchor': 'end' });
-        lb.textContent = fmtPlain(t, 0);
-        svg.appendChild(lb);
-      });
-
-      var fmtTick = tickFormatter(spanMs);
-      var xTickCount = w < 560 ? 3 : 6;
-      var step = Math.max(1, Math.floor((CAL.length - w0.start) / xTickCount));
-      for (var ti = w0.start; ti < CAL.length; ti += step) {
-        var tx = X(CAL_MS[ti]);
-        if (tx > w - padR - 18) continue;
-        var xl = el('text', { class: 'tick', x: tx, y: h - padB + 15, 'text-anchor': 'middle' });
-        xl.textContent = fmtTick(CAL[ti]);
-        svg.appendChild(xl);
-      }
-
-      rows.forEach(function (r) {
-        var dparts = [];
-        for (var i = 0; i < r.s.v.length; i++) {
-          var px = X(CAL_MS[r.s.d[i]]);
-          var py = Y((r.s.v[i] / r.s.base) * 100);
-          dparts.push((i ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1));
-        }
-        var dstr = dparts.join(' ');
-        if (r.kind === 'fund') svg.appendChild(el('path', { class: 'serie-halo', d: dstr }));
-        var path = el('path', { class: 'serie', d: dstr, stroke: r.color });
-        if (r.dash) path.setAttribute('stroke-dasharray', r.dash);
-        svg.appendChild(path);
-        r._endY = Y((r.s.v[r.s.v.length - 1] / r.s.base) * 100);
-      });
-
-      /* Rótulos diretos nas pontas, empurrados para não colidir. */
-      var labels = spreadLabels(
-        rows.map(function (r) {
-          return { r: r, y: r._endY, txt: fmtPct(r.m.cum, 1) };
-        }),
-        padT + 5,
-        h - padB,
-        13
-      );
-      labels.forEach(function (l) {
-        var t = el('text', {
-          class: 'endlabel',
-          x: w - padR + 7,
-          y: l.y + 3.6,
-          fill: l.r.color
-        });
-        t.textContent = l.txt;
-        svg.appendChild(t);
-      });
-
-      var chair = el('line', { class: 'crosshair', y1: padT, y2: h - padB, x1: -9, x2: -9 });
-      chair.style.display = 'none';
-      svg.appendChild(chair);
-
-      var dots = el('g');
-      svg.appendChild(dots);
-
-      var hit = el('rect', {
-        x: padL,
-        y: padT,
-        width: Math.max(1, w - padL - padR),
-        height: Math.max(1, h - padT - padB),
-        fill: 'transparent'
-      });
-      svg.appendChild(hit);
-
-      plotEl.appendChild(svg);
-      perfGeom = { svg: svg, X: X, Y: Y, w: w, h: h, padL: padL, padR: padR, rows: rows, start: w0.start, chair: chair, dots: dots, hit: hit };
-      bindHover();
-    }
-
-    function bindHover() {
-      if (!perfGeom) return;
-      var g = perfGeom;
-
-      function locate(evt) {
-        var rect = g.svg.getBoundingClientRect();
-        var scale = g.w / rect.width;
-        var px = (evt.clientX - rect.left) * scale;
-        var frac = (px - g.padL) / Math.max(1, g.w - g.padL - g.padR);
-        frac = Math.max(0, Math.min(1, frac));
-        var x0 = CAL_MS[g.start];
-        var target = x0 + frac * (LAST_MS - x0);
-        var best = g.start;
-        var bestD = Infinity;
-        for (var i = g.start; i < CAL_MS.length; i++) {
-          var d = Math.abs(CAL_MS[i] - target);
-          if (d < bestD) {
-            bestD = d;
-            best = i;
-          }
-        }
-        return best;
-      }
-
-      function show(evt) {
-        var idx = locate(evt);
-        var xpos = g.X(CAL_MS[idx]);
-        g.chair.style.display = '';
-        g.chair.setAttribute('x1', xpos);
-        g.chair.setAttribute('x2', xpos);
-
-        while (g.dots.firstChild) g.dots.removeChild(g.dots.firstChild);
-        tipEl.textContent = '';
-
-        var head = document.createElement('div');
-        head.className = 'tip-date';
-        head.textContent = fmtDate(CAL[idx]);
-        tipEl.appendChild(head);
-
-        var readings = [];
-        g.rows.forEach(function (r) {
-          var pos = -1;
-          for (var i = 0; i < r.s.d.length; i++) {
-            if (r.s.d[i] > idx) break;
-            pos = i;
-          }
-          if (pos < 0) return;
-          var val = (r.s.v[pos] / r.s.base) * 100 - 100;
-          readings.push({ r: r, val: val, y: g.Y((r.s.v[pos] / r.s.base) * 100) });
-        });
-
-        readings.sort(function (a, b) {
-          return b.val - a.val;
-        });
-
-        readings.forEach(function (rd) {
-          var row = document.createElement('div');
-          row.className = 'tip-row';
-          var key = document.createElement('span');
-          key.className = 'key';
-          key.style.background = rd.r.color;
-          var nm = document.createElement('span');
-          nm.className = 'nm';
-          nm.textContent = rd.r.name;
-          var val = document.createElement('span');
-          val.className = 'val';
-          val.textContent = fmtPct(rd.val, 1);
-          row.appendChild(key);
-          row.appendChild(nm);
-          row.appendChild(val);
-          tipEl.appendChild(row);
-
-          g.dots.appendChild(
-            el('circle', { class: 'cursor-dot', cx: xpos, cy: rd.y, r: 3.5, fill: rd.r.color })
-          );
-        });
-
-        tipEl.classList.add('on');
-        var box = tipEl.getBoundingClientRect();
-        var rect = g.svg.getBoundingClientRect();
-        var scale = rect.width / g.w;
-        var left = xpos * scale + 14;
-        if (left + box.width > rect.width) left = xpos * scale - box.width - 14;
-        tipEl.style.left = Math.max(0, left) + 'px';
-        tipEl.style.top = '8px';
-      }
-
-      function hide() {
-        g.chair.style.display = 'none';
-        while (g.dots.firstChild) g.dots.removeChild(g.dots.firstChild);
-        tipEl.classList.remove('on');
-      }
-
-      g.svg.addEventListener('pointermove', show);
-      g.svg.addEventListener('pointerdown', show);
-      g.svg.addEventListener('pointerleave', hide);
-    }
-
-    /* ---------------- drawdown chart ---------------- */
-
-    var ddEl = document.getElementById('plot-dd');
-
-    function drawDD(rows) {
-      var old = ddEl.querySelector('svg');
-      if (old) old.remove();
-
-      var w = ddEl.clientWidth || 900;
-      var h = Math.max(150, Math.min(230, Math.round(w * 0.22)));
-      var padL = 46;
-      var padR = 62;
-      var padT = 10;
-      var padB = 22;
-
-      var svg = el('svg', {
-        viewBox: '0 0 ' + w + ' ' + h,
-        role: 'img',
-        'aria-label': 'Drawdown dos ativos selecionados no período'
-      });
-
-      if (!rows.length) {
-        ddEl.appendChild(svg);
-        return;
-      }
-
-      var w0 = calWindow(state.period);
-      var x0ms = CAL_MS[w0.start];
-      var spanMs = Math.max(1, LAST_MS - x0ms);
-      function X(ms) {
-        return padL + ((ms - x0ms) / spanMs) * (w - padL - padR);
-      }
-
-      var worst = 0;
-      rows.forEach(function (r) {
-        if (r.m.maxdd < worst) worst = r.m.maxdd;
-      });
-      var lo = Math.min(-0.5, worst * 1.12);
-      function Y(val) {
-        return padT + (val / lo) * (h - padT - padB);
-      }
-
-      niceTicks(lo, 0, 3).forEach(function (t) {
-        var y = Y(t);
-        svg.appendChild(
-          el('line', {
-            class: Math.abs(t) < 1e-9 ? 'zeroline' : 'gridline',
-            x1: padL,
-            x2: w - padR,
-            y1: y,
-            y2: y
-          })
-        );
-        var lb = el('text', { class: 'tick', x: padL - 8, y: y + 3.5, 'text-anchor': 'end' });
-        lb.textContent = fmtPlain(t, 0) + '%';
-        svg.appendChild(lb);
-      });
-
-      var fmtTick = tickFormatter(spanMs);
-      var xStep = Math.max(1, Math.floor((CAL.length - w0.start) / (w < 560 ? 3 : 6)));
-      for (var ti = w0.start; ti < CAL.length; ti += xStep) {
-        var tx = X(CAL_MS[ti]);
-        if (tx > w - padR - 18) continue;
-        var xl = el('text', { class: 'tick', x: tx, y: h - padB + 14, 'text-anchor': 'middle' });
-        xl.textContent = fmtTick(CAL[ti]);
-        svg.appendChild(xl);
-      }
-
-      rows.forEach(function (r) {
-        var parts = [];
-        for (var i = 0; i < r.m.dd.length; i++) {
-          var px = X(CAL_MS[r.s.d[i]]);
-          var py = Y(Math.max(lo, r.m.dd[i] * 100));
-          parts.push((i ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1));
-        }
-        var path = el('path', { class: 'serie', d: parts.join(' '), stroke: r.color });
-        path.setAttribute('stroke-width', '1.5');
-        if (r.dash) path.setAttribute('stroke-dasharray', r.dash);
-        svg.appendChild(path);
-      });
-
-      /* O rótulo marca o pior drawdown da série — vários ativos podem empatar
-         perto de zero, então vale o mesmo tratamento de colisão do outro gráfico. */
-      spreadLabels(
-        rows.map(function (r) {
-          return { r: r, y: Y(Math.max(lo, r.m.maxdd)), txt: fmtPlain(r.m.maxdd, 1) + '%' };
-        }),
-        padT + 5,
-        h - padB,
-        12
-      ).forEach(function (l) {
-        var t = el('text', {
-          class: 'endlabel',
-          x: w - padR + 7,
-          y: l.y + 3.6,
-          fill: l.r.color
-        });
-        t.textContent = l.txt;
-        svg.appendChild(t);
-      });
-
-      ddEl.appendChild(svg);
-    }
-
-    /* ---------------- risco x retorno ---------------- */
-
-    var scEl = document.getElementById('plot-scatter');
-    var scTip = document.getElementById('tip-sc');
-
-    function drawScatter(rows) {
-      var old = scEl.querySelector('svg');
-      if (old) old.remove();
-
-      var w = scEl.clientWidth || 900;
-      var h = Math.max(240, Math.min(360, Math.round(w * 0.34)));
-      var padL = 52;
-      var padR = 24;
-      var padT = 14;
-      var padB = 40;
-
-      var svg = el('svg', {
-        viewBox: '0 0 ' + w + ' ' + h,
-        role: 'img',
-        'aria-label': 'Dispersão de volatilidade contra retorno anualizado dos ativos selecionados'
-      });
-
-      var pts = rows.filter(function (r) {
-        return isFinite(r.m.vol) && isFinite(r.m.cagr);
-      });
-      if (!pts.length) {
-        scEl.appendChild(svg);
-        return;
-      }
-
-      var xs = pts.map(function (r) { return r.m.vol; });
-      var ys = pts.map(function (r) { return r.m.cagr; });
-      var x0 = 0;
-      var x1 = Math.max.apply(null, xs) * 1.15 + 0.5;
-      var ylo = Math.min.apply(null, ys);
-      var yhi = Math.max.apply(null, ys);
-      var ypad = Math.max(1.5, (yhi - ylo) * 0.18);
-      ylo -= ypad;
-      yhi += ypad;
-
-      function X(v) { return padL + (v - x0) / (x1 - x0) * (w - padL - padR); }
-      function Y(v) { return padT + (1 - (v - ylo) / (yhi - ylo)) * (h - padT - padB); }
-
-      niceTicks(ylo, yhi, 4).forEach(function (t) {
-        var y = Y(t);
-        svg.appendChild(el('line', {
-          class: Math.abs(t) < 1e-9 ? 'zeroline' : 'gridline',
-          x1: padL, x2: w - padR, y1: y, y2: y
-        }));
-        var lb = el('text', { class: 'tick', x: padL - 8, y: y + 3.5, 'text-anchor': 'end' });
-        lb.textContent = fmtPlain(t, 0) + '%';
-        svg.appendChild(lb);
-      });
-
-      niceTicks(x0, x1, 5).forEach(function (t) {
-        if (t < x0) return;
-        var x = X(t);
-        svg.appendChild(el('line', { class: 'gridline', x1: x, x2: x, y1: padT, y2: h - padB }));
-        var lb = el('text', { class: 'tick', x: x, y: h - padB + 15, 'text-anchor': 'middle' });
-        lb.textContent = fmtPlain(t, 0) + '%';
-        svg.appendChild(lb);
-      });
-
-      var xt = el('text', { class: 'axis-title', x: (padL + w - padR) / 2, y: h - 6, 'text-anchor': 'middle' });
-      xt.textContent = 'Volatilidade anualizada';
-      svg.appendChild(xt);
-
-      /* Linha do CDI: tudo abaixo dela rendeu menos que o caixa, com risco. */
-      var cdiRow = rows.filter(function (r) { return r.id === 'CDI'; })[0];
-      if (cdiRow) {
-        var yc = Y(cdiRow.m.cagr);
-        if (yc > padT && yc < h - padB) {
-          svg.appendChild(el('line', { class: 'ref-line', x1: padL, x2: w - padR, y1: yc, y2: yc }));
-        }
-      }
-
-      /* Rótulo em todo ponto: a identidade nunca depende só da cor. */
-      pts.forEach(function (r) {
-        var cx = X(r.m.vol);
-        var cy = Y(r.m.cagr);
-        svg.appendChild(el('circle', { cx: cx, cy: cy, r: 6, fill: r.color, stroke: 'var(--surface)', 'stroke-width': 2 }));
-        var right = cx < w - padR - 90;
-        var t = el('text', {
-          class: 'dot-label',
-          x: right ? cx + 11 : cx - 11,
-          y: cy + 4,
-          'text-anchor': right ? 'start' : 'end'
-        });
-        t.textContent = r.name;
-        svg.appendChild(t);
-
-        var hit = el('circle', { cx: cx, cy: cy, r: 16, fill: 'transparent' });
-        hit.style.cursor = 'pointer';
-        hit.addEventListener('pointerenter', function () {
-          scTip.textContent = '';
-          var hd = document.createElement('div');
-          hd.className = 'tip-date';
-          hd.textContent = r.name;
-          scTip.appendChild(hd);
-          [['Retorno a.a.', fmtPct(r.m.cagr, 1)],
-           ['Volatilidade', fmtPlain(r.m.vol, 1) + '%'],
-           ['Sharpe', r.m.sharpe === null ? '—' : fmtPlain(r.m.sharpe, 2)],
-           ['Máx DD', fmtPlain(r.m.maxdd, 1) + '%']].forEach(function (pair) {
-            var row = document.createElement('div');
-            row.className = 'tip-row';
-            var k = document.createElement('span');
-            k.className = 'nm';
-            k.textContent = pair[0];
-            var v = document.createElement('span');
-            v.className = 'val';
-            v.textContent = pair[1];
-            row.appendChild(k);
-            row.appendChild(v);
-            scTip.appendChild(row);
-          });
-          scTip.classList.add('on');
-          var rect = svg.getBoundingClientRect();
-          var scale = rect.width / w;
-          var box = scTip.getBoundingClientRect();
-          var left = cx * scale + 18;
-          if (left + box.width > rect.width) left = cx * scale - box.width - 18;
-          scTip.style.left = Math.max(0, left) + 'px';
-          scTip.style.top = Math.max(0, cy * scale - 20) + 'px';
-        });
-        hit.addEventListener('pointerleave', function () {
-          scTip.classList.remove('on');
-        });
-        svg.appendChild(hit);
-      });
-
-      scEl.appendChild(svg);
-    }
-
-    /* ---------------- legend ---------------- */
-
-    function drawLegend(rows) {
-      var host = document.getElementById('legend');
-      host.textContent = '';
-      rows.forEach(function (r) {
-        var item = document.createElement('span');
-        item.className = 'legend-item';
-        var svg = el('svg', { width: 18, height: 8, viewBox: '0 0 18 8' });
-        var ln = el('line', {
-          x1: 0,
-          x2: 18,
-          y1: 4,
-          y2: 4,
-          stroke: r.color,
-          'stroke-width': 2,
-          'stroke-linecap': 'round'
-        });
-        if (r.dash) ln.setAttribute('stroke-dasharray', r.dash);
-        svg.appendChild(ln);
-        var label = document.createElement('span');
-        label.textContent = r.name;
-        item.appendChild(svg);
-        item.appendChild(label);
-        host.appendChild(item);
-      });
-    }
-
-    /* ---------------- table ---------------- */
-
-    /* ---------------- tabela ---------------- */
-
-    var GROUPS = ['retorno', 'categoria', 'risco', 'consistencia'];
-
-    function col(key, label, get, fmt, opts) {
-      var c = { key: key, label: label, get: get, fmt: fmt, num: true };
-      if (opts) for (var k in opts) c[k] = opts[k];
-      return c;
-    }
-
-    var asPct = function (v) { return fmtPct(v, 1); };
-    var asPlainPct = function (v) { return v === null ? '—' : fmtPlain(v, 1) + '%'; };
-    var asWhole = function (v) { return v === null ? '—' : fmtPlain(v, 0) + '%'; };
-    var asTwo = function (v) { return v === null ? '—' : fmtPlain(v, 2); };
-    var bySign = function (v) { return v === null ? '' : v >= 0 ? 'pos' : 'neg'; };
-    var ifDeep = function (v) { return v !== null && v < -0.05 ? 'neg' : ''; };
-
-    function peerCol(key, label) {
-      return col(key, label, function (r) {
-        var pr = r.kind === 'fund' ? peerFor(r.id, key) : null;
-        return pr ? -pr.top : null;
-      }, null, {
-        render: function (td, r) { peerCell(td, peerFor(r.id, key)); }
-      });
-    }
-
-    function peerCell(td, peer) {
-      if (!peer) {
-        td.textContent = '—';
-        return;
-      }
-      var box = document.createElement('span');
-      box.className = 'peer-cell q' + peer.quartile;
-      var lb = document.createElement('span');
-      lb.className = 'peer-lb';
-      lb.textContent = 'top ' + fmtPlain(Math.max(1, peer.top), 0) + '%';
-      var bar = document.createElement('span');
-      bar.className = 'peer-bar';
-      var fill = document.createElement('span');
-      fill.style.width = Math.max(2, 100 - peer.top) + '%';
-      bar.appendChild(fill);
-      box.appendChild(lb);
-      box.appendChild(bar);
-      box.title = peer.quartile + 'º quartil entre ' + (peer.n ? peer.n.toLocaleString('pt-BR') : '?') +
-        ' fundos da classe ' + peer.cls + '.';
-      td.appendChild(box);
-    }
-
-    var COL_SETS = {
-      retorno: [
-        col('ret', 'Retorno', function (r) { return r.m.cum; }, asPct, { tone: bySign, lead: true }),
-        col('cagr', 'CAGR a.a.', function (r) { return r.m.cagr; }, asPct, { tone: bySign }),
-        col('pctcdi', '% CDI', function (r) { return r.pctCdi; }, asWhole),
-        col('alpha', 'Alfa vs IBOV', function (r) { return r.m.alpha; }, asPct, {
-          tone: bySign,
-          title: 'Alfa de Jensen anualizado: o que sobra do retorno depois de descontar o CDI e o beta vezes o prêmio do Ibovespa.'
-        }),
-        col('days', 'Pregões', function (r) { return r.m.days; }, function (v) { return String(v); })
-      ],
-      categoria: [
-        col('cls', 'Classe', function (r) { return DATA.assets[r.id].cls || null; }, function (v) { return v || '—'; }),
-        peerCol('ret_1m', '1 mês'),
-        peerCol('ret_ytd', 'YTD'),
-        peerCol('ret_12m', '12 meses'),
-        peerCol('sharpe', 'Sharpe 1 ano')
-      ],
-      risco: [
-        col('vol', 'Vol a.a.', function (r) { return r.m.vol; }, asPlainPct),
-        col('maxdd', 'Máx DD', function (r) { return r.m.maxdd; }, asPlainPct, { tone: ifDeep }),
-        col('curdd', 'DD atual', function (r) { return r.m.curdd; }, asPlainPct, {
-          tone: ifDeep,
-          title: 'Quanto o fundo está abaixo do próprio topo hoje.'
-        }),
-        col('var95', 'VaR 95%', function (r) { return r.m.var95; }, asPlainPct, {
-          tone: function (v) { return v === null ? '' : 'neg'; },
-          title: 'Perda diária que só é superada em 5% dos pregões da janela.'
-        }),
-        col('cvar95', 'CVaR 95%', function (r) { return r.m.cvar95; }, asPlainPct, {
-          tone: function (v) { return v === null ? '' : 'neg'; },
-          title: 'Perda média nos 5% piores pregões da janela.'
-        }),
-        col('beta', 'Beta', function (r) { return r.m.beta; }, asTwo, {
-          title: 'Sensibilidade ao Ibovespa, em retornos diários.'
-        }),
-        col('corr', 'Corr. IBOV', function (r) { return r.m.corr; }, asTwo, {
-          title: 'Correlação com o Ibovespa, em retornos mensais.'
-        }),
-        col('te', 'Track. error', function (r) { return r.m.te; }, asPlainPct, {
-          title: 'Quanto o retorno diário do fundo se afasta do Ibovespa, anualizado.'
-        }),
-        col('under', 'Sub água', function (r) { return -r.m.under; },
-          function (v) { return v === null ? '—' : -v + 'd'; }, {
-          title: 'Maior sequência de pregões abaixo do topo anterior.'
-        })
-      ],
-      consistencia: [
-        col('sharpe', 'Sharpe', function (r) { return r.m.sharpe; }, asTwo),
-        col('sortino', 'Sortino', function (r) { return r.m.sortino; }, asTwo, {
-          title: 'Como o Sharpe, mas só a oscilação abaixo do CDI conta como risco.'
-        }),
-        col('calmar', 'Calmar', function (r) { return r.m.calmar; }, asTwo, {
-          title: 'CAGR dividido pelo drawdown máximo: retorno por unidade de perda.'
-        }),
-        col('info', 'Info Ratio', function (r) { return r.m.info; }, asTwo, {
-          title: 'Retorno acima do Ibovespa por unidade de tracking error.'
-        }),
-        col('upcap', 'Captura alta', function (r) { return r.m.upCap; }, asWhole, {
-          title: 'Quanto o fundo capturou dos dias de alta do Ibovespa.'
-        }),
-        col('downcap', 'Captura baixa', function (r) { return r.m.downCap; }, asWhole, {
-          title: 'Quanto o fundo acompanhou nos dias de queda do Ibovespa. Aqui, menor é melhor.'
-        }),
-        col('posm', 'Meses +', function (r) { return r.m.posM; }, asWhole, {
-          title: 'Percentual de meses fechados no positivo dentro da janela.'
-        }),
-        col('roll', '12m > CDI', function (r) { return rollingVsCdi(r.id); }, asWhole, {
-          title: 'De todas as janelas móveis de 12 meses desde ago/2021 (ou desde a estreia do fundo), em quantas ele bateu o CDI. Não muda com o período escolhido.'
-        })
-      ]
-    };
-
-    /* Em quantas das janelas móveis de 252 pregões o ativo bateu o CDI. Usa o
-       histórico inteiro: dentro de 12 meses só caberia uma janela. */
-    var rollCache = {};
-    function rollingVsCdi(id) {
-      if (id === 'CDI') return null;
-      if (rollCache[id] !== undefined) return rollCache[id];
-      var a = DATA.assets[id];
-      var c = DATA.assets.CDI;
-      var cdi = {};
-      for (var i = 0; i < c.d.length; i++) cdi[c.d[i]] = c.v[i];
-      var wins = 0;
-      var total = 0;
-      for (var j = 252; j < a.d.length; j++) {
-        var c0 = cdi[a.d[j - 252]];
-        var c1 = cdi[a.d[j]];
-        if (c0 === undefined || c1 === undefined) continue;
-        total++;
-        if (a.v[j] / a.v[j - 252] > c1 / c0) wins++;
-      }
-      rollCache[id] = total ? (wins / total) * 100 : null;
-      return rollCache[id];
-    }
-
-    function sortValue(row, col) {
-      if (col.key === 'name') return row.name.toLowerCase();
-      var v = col.get(row);
-      if (typeof v === 'string') return v;
-      return v === null || v === undefined || !isFinite(v) ? -Infinity : v;
-    }
-
-    function drawTable(group, allRows) {
-      var rows = group === 'categoria'
-        ? allRows.filter(function (r) { return r.kind === 'fund'; })
-        : allRows;
-      var table = document.getElementById('tbl-' + group);
-      var thead = table.querySelector('thead');
-      var tbody = table.querySelector('tbody');
-      var emptyEl = document.getElementById('empty-' + group);
-      thead.textContent = '';
-      tbody.textContent = '';
-
-      table.hidden = !rows.length;
-      emptyEl.hidden = !!rows.length;
-      if (!rows.length) return;
-
-      var cols = [{ key: 'name', label: 'Fundo', num: false }].concat(COL_SETS[group]);
-      var sort = state.sorts[group] ||
-        (state.sorts[group] = { key: group === 'categoria' ? 'ret_12m' : cols[1].key, dir: -1 });
-      var sortCol = cols.filter(function (c) { return c.key === sort.key; })[0];
-
-      var htr = document.createElement('tr');
-      cols.forEach(function (c) {
-        var th = document.createElement('th');
-        th.textContent = c.label;
-        if (c.title) th.title = c.title;
-        if (sort.key === c.key) {
-          th.setAttribute('aria-sort', sort.dir === 1 ? 'ascending' : 'descending');
-          var ar = document.createElement('span');
-          ar.className = 'arrow';
-          ar.textContent = sort.dir === 1 ? ' ▲' : ' ▼';
-          th.appendChild(ar);
-        }
-        th.tabIndex = 0;
-        function doSort() {
-          if (sort.key === c.key) sort.dir *= -1;
-          else state.sorts[group] = { key: c.key, dir: c.num ? -1 : 1 };
-          render();
-        }
-        th.addEventListener('click', doSort);
-        th.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            doSort();
-          }
-        });
-        htr.appendChild(th);
-      });
-      thead.appendChild(htr);
-
-      var sorted = rows.slice().sort(function (a, b) {
-        var va = sortValue(a, sortCol);
-        var vb = sortValue(b, sortCol);
-        if (va < vb) return -1 * sort.dir;
-        if (va > vb) return 1 * sort.dir;
-        return 0;
-      });
-
-      var bestRet = Math.max.apply(null, rows.map(function (r) { return r.m.cum; }));
-
-      sorted.forEach(function (r) {
-        var tr = document.createElement('tr');
-        if (r.kind === 'bench') tr.className = 'bench';
-
-        var tdName = document.createElement('td');
-        var box = document.createElement('span');
-        box.className = 'name-cell';
-        var sw = document.createElement('span');
-        sw.className = 'swatch';
-        sw.style.background = r.color;
-        var nm = document.createElement('span');
-        nm.className = 'nm';
-        nm.textContent = r.name;
-        var mg = document.createElement('span');
-        mg.className = 'mg';
-        mg.textContent = r.meta;
-        box.appendChild(sw);
-        box.appendChild(nm);
-        box.appendChild(mg);
-        if (r.since) {
-          var since = document.createElement('span');
-          since.className = 'since';
-          since.textContent = 'desde ' + fmtDateShort(r.since);
-          since.title = 'Cota disponível a partir de ' + fmtDate(r.since) + ', depois do início da janela.';
-          box.appendChild(since);
-        }
-        tdName.appendChild(box);
-        tr.appendChild(tdName);
-
-        cols.slice(1).forEach(function (c) {
-          var td = document.createElement('td');
-          if (c.render) {
-            c.render(td, r);
-          } else {
-            var v = c.get(r);
-            td.textContent = c.fmt(v);
-            var cls = c.tone ? c.tone(v) : '';
-            if (c.lead && v !== null && Math.abs(v - bestRet) < 1e-9) cls += ' lead';
-            if (cls.trim()) td.className = cls.trim();
-          }
-          tr.appendChild(td);
-        });
-
-        tbody.appendChild(tr);
-      });
-    }
-
-    /* ---------------- risco e consistência ---------------- */
-
-    /* Um gráfico por métrica, cada um na própria escala: %, dias e índices não
-       cabem num eixo só. As métricas fora daqui ficam na tabela do rodapé. */
-    var PANELS = {
-      risco: [
-        ['vol', 'Volatilidade', 'Menor é mais estável'],
-        ['maxdd', 'Drawdown máximo', 'A pior queda da janela'],
-        ['curdd', 'Drawdown atual', 'Distância até o topo no último pregão'],
-        ['cvar95', 'CVaR 95%', 'Média dos 5% piores dias'],
-        ['beta', 'Beta', '1,00 oscila como o Ibovespa'],
-        ['under', 'Tempo abaixo do topo', 'Maior sequência, em pregões']
-      ],
-      consistencia: [
-        ['sharpe', 'Sharpe', 'Maior é melhor'],
-        ['sortino', 'Sortino', 'Maior é melhor'],
-        ['calmar', 'Calmar', 'Maior é melhor'],
-        ['roll', '12 meses acima do CDI', '% das janelas móveis, histórico inteiro'],
-        ['upcap', 'Captura de alta', 'Maior é melhor'],
-        ['downcap', 'Captura de baixa', 'Menor é melhor']
-      ]
-    };
-
-    function node(tag, cls, text) {
-      var n = document.createElement(tag);
-      if (cls) n.className = cls;
-      if (text !== undefined) n.textContent = text;
-      return n;
-    }
-
-    function drawPanels(rows) {
-      var mode = state.panel;
-      document.querySelectorAll('#rc-toggle button').forEach(function (b) {
-        b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
-      });
-      document.getElementById('rc-risco').hidden = mode !== 'risco';
-      document.getElementById('rc-consistencia').hidden = mode !== 'consistencia';
-
-      var grid = document.getElementById('rc-grid');
-      grid.textContent = '';
-      if (!rows.length) {
-        grid.appendChild(node('div', 'empty', 'Selecione ao menos um fundo ou benchmark.'));
-        return;
-      }
-      PANELS[mode].forEach(function (d) {
-        var c = COL_SETS[mode].filter(function (x) { return x.key === d[0]; })[0];
-        var panel = node('div', 'rc-p');
-        panel.appendChild(node('h3', '', d[1]));
-        panel.appendChild(node('p', '', d[2]));
-
-        var vals = rows.map(function (r) {
-          var v = c.get(r);
-          if (v === null || !isFinite(v)) return null;
-          /* A coluna guarda o tempo negativo só para ordenar. */
-          return d[0] === 'under' ? -v : v;
-        });
-        var lo = Math.min.apply(null, vals.concat(0));
-        var hi = Math.max.apply(null, vals.concat(0));
-        var span = hi - lo || 1;
-
-        rows.forEach(function (r, k) {
-          var row = node('div', 'rc-row' + (r.kind === 'bench' ? ' bench' : ''));
-          var name = node('span', 'n', r.name);
-          name.title = r.name;
-          var track = node('span', 'rc-t');
-          var zero = node('i');
-          zero.style.left = (-lo / span) * 100 + '%';
-          track.appendChild(zero);
-          if (vals[k] !== null) {
-            var bar = node('b');
-            bar.style.left = ((Math.min(vals[k], 0) - lo) / span) * 100 + '%';
-            bar.style.width = (Math.abs(vals[k]) / span) * 100 + '%';
-            bar.style.background = r.color;
-            track.appendChild(bar);
-          }
-          row.appendChild(name);
-          row.appendChild(track);
-          row.appendChild(node('span', 'v', c.fmt(c.get(r))));
-          panel.appendChild(row);
-        });
-        grid.appendChild(panel);
-      });
-    }
-
-    document.querySelectorAll('#rc-toggle button').forEach(function (b) {
-      b.addEventListener('click', function () {
-        state.panel = b.dataset.mode;
-        drawPanels(activeRows().rows);
-      });
+    spread(ss.map(function (s) { return { s: s, y: Y(o.endAt ? o.endAt(s) : s.v[s.v.length - 1]) }; }), T + 4, h - B, 15).forEach(function (l) {
+      g.appendChild(svg('circle', { cx: w - R + 9, cy: l.y, r: 3.5, fill: l.s.color }));
+      var t = svg('text', { class: 'el', x: w - R + 16, y: l.y + 4 }); t.textContent = l.s.end; g.appendChild(t);
     });
-
-    /* ---------------- controls ---------------- */
-
-    function buildPeriod() {
-      var host = document.getElementById('period');
-      host.textContent = '';
-      PERIODS.forEach(function (p) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = p.label;
-        b.setAttribute('aria-pressed', String(state.period === p.id));
-        b.addEventListener('click', function () {
-          state.period = p.id;
-          render();
+    var ch = svg('line', { class: 'zl', y1: T, y2: h - B, x1: 0, x2: 0, visibility: 'hidden' }), dots = svg('g', {}), tip = el('div', 'tip');
+    g.appendChild(ch); g.appendChild(dots); g.appendChild(svg('rect', { x: L, y: T, width: Math.max(1, w - L - R), height: h - T - B, fill: 'transparent' }));
+    host.appendChild(g); host.appendChild(tip);
+    function show(e) {
+      var b = g.getBoundingClientRect(), fx = ((e.clientX - b.left) * w / b.width - L) / (w - L - R), tg = x0 + Math.max(0, Math.min(1, fx)) * xs, a = i0, z = END;
+      while (z - a > 1) { var m = (a + z) >> 1; if (MS[m] <= tg) a = m; else z = m; }
+      var ix = tg - MS[a] < MS[z] - tg ? a : z, px = X(ix);
+      ch.setAttribute('x1', px); ch.setAttribute('x2', px); ch.setAttribute('visibility', 'visible'); clear(dots); clear(tip);
+      tip.appendChild(kids(el('div'), el('span', '', dBR(CAL[ix]))));
+      ss.map(function (s) { var k = -1; for (var c = 0; c < s.d.length && s.d[c] <= ix; c++) k = c; return k < 0 ? null : { s: s, v: s.v[k] }; }).filter(Boolean)
+        .sort(function (x, y) { return y.v - x.v; }).forEach(function (r) {
+          var i = el('i'); i.style.background = r.s.color;
+          tip.appendChild(kids(el('div'), i, el('span', '', r.s.name), el('b', '', o.fmt(r.v))));
+          dots.appendChild(svg('circle', { cx: px, cy: Y(r.v), r: 4, fill: r.s.color, stroke: 'var(--ground)', 'stroke-width': 2 }));
         });
-        host.appendChild(b);
-      });
+      tip.classList.add('on');
+      var sx = px * b.width / w, tw = tip.offsetWidth;
+      tip.style.left = Math.max(0, sx + 14 + tw > b.width ? sx - tw - 14 : sx + 14) + 'px'; tip.style.top = '6px';
     }
+    function hide() { ch.setAttribute('visibility', 'hidden'); clear(dots); tip.classList.remove('on'); }
+    g.addEventListener('pointermove', show); g.addEventListener('pointerdown', show); g.addEventListener('pointerleave', hide);
+  }
 
-    function buildBenches() {
-      var host = document.getElementById('benches');
-      host.textContent = '';
-      BENCHES.forEach(function (b) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'bench-toggle';
-        btn.setAttribute('aria-pressed', String(!!state.benches[b.id]));
-        var svg = el('svg', { width: 18, height: 8, viewBox: '0 0 18 8' });
-        var ln = el('line', {
-          x1: 0,
-          x2: 18,
-          y1: 4,
-          y2: 4,
-          stroke: 'var(' + b.varName + ')',
-          'stroke-width': 2,
-          'stroke-linecap': 'round',
-          'stroke-dasharray': b.dash
-        });
-        svg.appendChild(ln);
-        var span = document.createElement('span');
-        span.textContent = b.label;
-        btn.appendChild(svg);
-        btn.appendChild(span);
-        btn.addEventListener('click', function () {
-          state.benches[b.id] = !state.benches[b.id];
-          render();
-        });
-        host.appendChild(btn);
-      });
-    }
+  function key(r) { var g = svg('svg', { width: 20, height: 8, viewBox: '0 0 20 8' }); g.appendChild(svg('line', { x1: 1, x2: 19, y1: 4, y2: 4, stroke: r.color, 'stroke-width': 2.5, 'stroke-dasharray': r.dash || 'none' })); return g; }
 
-    /* ---------------- fundos selecionados ---------------- */
-
-    var selectedEl = document.getElementById('selected');
-    var hintEl = document.getElementById('picker-hint');
-
-    function closeIcon() {
-      var svg = el('svg', { width: 11, height: 11, viewBox: '0 0 11 11', 'aria-hidden': 'true' });
-      svg.appendChild(
-        el('path', {
-          d: 'M1.7 1.7 L9.3 9.3 M9.3 1.7 L1.7 9.3',
-          stroke: 'currentColor',
-          'stroke-width': 1.6,
-          'stroke-linecap': 'round'
-        })
-      );
-      return svg;
-    }
-
-    function buildSelected() {
-      selectedEl.textContent = '';
-      if (!state.funds.length) {
-        var none = document.createElement('span');
-        none.className = 'none';
-        none.textContent = 'Nenhum fundo selecionado — use a busca para adicionar.';
-        selectedEl.appendChild(none);
-        return;
-      }
-      state.funds.forEach(function (id) {
-        var a = DATA.assets[id];
-        var pill = document.createElement('span');
-        pill.className = 'pill';
-        pill.title = a.full || a.name;
-
-        var dot = document.createElement('span');
-        dot.className = 'dot';
-        dot.style.background = colorOf(id);
-
-        var nm = document.createElement('span');
-        nm.className = 'nm';
-        nm.textContent = a.name;
-
-        var rm = document.createElement('button');
-        rm.type = 'button';
-        rm.className = 'rm';
-        rm.setAttribute('aria-label', 'Remover ' + a.name);
-        rm.title = 'Remover ' + a.name;
-        rm.appendChild(closeIcon());
-        rm.addEventListener('click', function () {
-          removeFund(id);
-          render();
-        });
-
-        pill.appendChild(dot);
-        pill.appendChild(nm);
-        pill.appendChild(rm);
-        selectedEl.appendChild(pill);
-      });
-    }
-
-    /* ---------------- busca de fundos ---------------- */
-
-    var searchEl = document.getElementById('search');
-    var resultsEl = document.getElementById('results');
-    var openList = false;
-    var highlight = 0;
-    var matches = [];
-
-    /* Busca sem acento: "genoa"/"gênoa" e "acoes"/"ações" caem no mesmo lugar. */
-    function norm(s) {
-      return String(s || '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase();
-    }
-
-    function computeMatches() {
-      var q = norm(searchEl.value.trim());
-      return DATA.order.filter(function (id) {
-        if (state.funds.indexOf(id) >= 0) return false;
-        if (!q) return true;
-        var a = DATA.assets[id];
-        var hay = norm(a.name + ' ' + (a.manager || '') + ' ' + a.cat + ' ' + (a.full || ''));
-        return hay.indexOf(q) >= 0;
-      });
-    }
-
-    function syncHighlight() {
-      var opts = resultsEl.querySelectorAll('.opt');
-      for (var i = 0; i < opts.length; i++) {
-        var on = i === highlight;
-        opts[i].setAttribute('aria-selected', String(on));
-        if (on) {
-          searchEl.setAttribute('aria-activedescendant', opts[i].id);
-          opts[i].scrollIntoView({ block: 'nearest' });
-        }
-      }
-    }
-
-    function renderResults() {
-      resultsEl.textContent = '';
-      matches = computeMatches();
-      if (highlight >= matches.length) highlight = matches.length - 1;
-      if (highlight < 0) highlight = 0;
-
-      if (!matches.length) {
-        var msg = document.createElement('li');
-        msg.className = 'msg';
-        var typed = searchEl.value.trim();
-        msg.textContent = typed
-          ? 'Nenhum fundo com “' + typed + '” no nome ou na gestora.'
-          : 'Todos os fundos da base já estão selecionados.';
-        resultsEl.appendChild(msg);
-        return;
-      }
-
-      var lastCat = null;
-      matches.forEach(function (id, i) {
-        var a = DATA.assets[id];
-        if (a.cat !== lastCat) {
-          lastCat = a.cat;
-          var g = document.createElement('li');
-          g.className = 'group';
-          g.setAttribute('role', 'presentation');
-          g.textContent = a.cat;
-          resultsEl.appendChild(g);
-        }
-        var li = document.createElement('li');
-        li.className = 'opt';
-        li.id = 'opt-' + id;
-        li.setAttribute('role', 'option');
-        li.setAttribute('aria-selected', String(i === highlight));
-
-        var nm = document.createElement('span');
-        nm.className = 'nm';
-        nm.textContent = a.name;
-        var mg = document.createElement('span');
-        mg.className = 'mg';
-        mg.textContent = a.manager || '';
-        li.appendChild(nm);
-        li.appendChild(mg);
-
-        /* mousedown em vez de click: o blur do input fecharia a lista antes. */
-        li.addEventListener('mousedown', function (e) {
-          e.preventDefault();
-          pick(id);
-        });
-        li.addEventListener('mousemove', function () {
-          if (highlight !== i) {
-            highlight = i;
-            syncHighlight();
-          }
-        });
-        resultsEl.appendChild(li);
-      });
-      syncHighlight();
-    }
-
-    function openResults() {
-      if (state.funds.length >= MAX_FUNDS) return;
-      openList = true;
-      resultsEl.hidden = false;
-      searchEl.setAttribute('aria-expanded', 'true');
-      renderResults();
-    }
-
-    function closeResults() {
-      openList = false;
-      resultsEl.hidden = true;
-      searchEl.setAttribute('aria-expanded', 'false');
-      searchEl.removeAttribute('aria-activedescendant');
-    }
-
-    function pick(id) {
-      if (!addFund(id)) return;
-      searchEl.value = '';
-      highlight = 0;
-      render();
-      if (state.funds.length >= MAX_FUNDS) closeResults();
-      else openResults();
-    }
-
-    function updateSearchState() {
-      var full = state.funds.length >= MAX_FUNDS;
-      searchEl.disabled = full;
-      searchEl.placeholder = full ? 'Limite de ' + MAX_FUNDS + ' fundos' : 'Buscar fundo ou gestora…';
-      hintEl.textContent = full
-        ? 'Máximo de ' + MAX_FUNDS + ' fundos no gráfico. Remova um para abrir espaço.'
-        : DATA.order.length + ' fundos na base — busque pelo nome do fundo ou da gestora.';
-      if (full) closeResults();
-      else if (openList) renderResults();
-    }
-
-    searchEl.addEventListener('focus', openResults);
-
-    searchEl.addEventListener('input', function () {
-      highlight = 0;
-      if (openList) renderResults();
-      else openResults();
+  function scatter(rs) {
+    var host = clear($('p-sc'));
+    if (!rs.length) { host.appendChild(el('p', 'empty', 'Escolha ao menos um fundo.')); return; }
+    var w = host.clientWidth || 560, h = Math.max(280, Math.min(330, w * .6)), L = 46, R = 12, T = 12, B = 40;
+    var xh = Math.max.apply(null, rs.map(function (r) { return r.m.vol; })) * 1.12 + .3, ys = rs.map(function (r) { return r.m.cagr; });
+    var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys), p = Math.max(1, (hi - lo) * .14); lo -= p; hi += p;
+    var X = function (v) { return L + v / xh * (w - L - R); }, Y = function (v) { return T + (1 - (v - lo) / (hi - lo)) * (h - T - B); };
+    var g = svg('svg', { viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': 'Retorno anualizado contra volatilidade' }), t;
+    ticks(lo, hi, 5).forEach(function (v) { g.appendChild(svg('line', { class: Math.abs(v) < 1e-9 ? 'zl' : 'gl', x1: L, x2: w - R, y1: Y(v), y2: Y(v) })); t = svg('text', { class: 'tick', x: L - 8, y: Y(v) + 4, 'text-anchor': 'end' }); t.textContent = num(v, 0) + '%'; g.appendChild(t); });
+    ticks(0, xh, 5).forEach(function (v) { t = svg('text', { class: 'tick', x: X(v), y: h - 22, 'text-anchor': 'middle' }); t.textContent = num(v, xh < 4 ? 1 : 0) + '%'; g.appendChild(t); });
+    t = svg('text', { class: 'tick', x: (L + w - R) / 2, y: h - 4, 'text-anchor': 'middle' }); t.textContent = 'Volatilidade ao ano'; g.appendChild(t);
+    var s = slice('CDI', startOf(S.period)), c = metrics(s, null).cagr;
+    if (c > lo && c < hi) g.appendChild(svg('line', { x1: L, x2: w - R, y1: Y(c), y2: Y(c), stroke: 'var(--b-cdi)', 'stroke-width': 1.5, 'stroke-dasharray': '3 4' }));
+    /* rótulos: evita sobrepor quando vários pontos ficam juntos */
+    var lb = rs.map(function (r) { var cx = X(r.m.vol), rt = cx < w * .62; return { r: r, x: cx, y: Y(r.m.cagr), rt: rt }; });
+    [true, false].forEach(function (rt) { spread(lb.filter(function (l) { return l.rt === rt; }), T + 6, h - B, 17); });
+    lb.forEach(function (l) {
+      var cy = Y(l.r.m.cagr);
+      if (Math.abs(l.y - cy) > 6) g.appendChild(svg('line', { x1: l.x, y1: cy, x2: l.x + (l.rt ? 12 : -12), y2: l.y, stroke: 'var(--axis)' }));
+      var d = svg('circle', { cx: l.x, cy: cy, r: 6.5, fill: l.r.color, stroke: 'var(--ground)', 'stroke-width': 2 }), tt = svg('title', {});
+      tt.textContent = l.r.name + ': retorno ' + pct(l.r.m.cagr) + ' a.a., volatilidade ' + plain(l.r.m.vol); d.appendChild(tt); g.appendChild(d);
+      t = svg('text', { class: 'el', x: l.x + (l.rt ? 14 : -14), y: l.y + 4, 'text-anchor': l.rt ? 'start' : 'end' }); t.textContent = l.r.name; g.appendChild(t);
     });
+    host.appendChild(g);
+  }
 
-    searchEl.addEventListener('blur', function () {
-      closeResults();
+  /* ---------- tabelas ---------- */
+  function fname(r) { var n = el('span', 'fn'), i = el('i', r.fund === false ? 'b' : ''); i.style.background = r.color; n.appendChild(i); var t = el('span', '', r.name); n.appendChild(t); if (r.since) { t.appendChild(document.createElement('br')); t.appendChild(el('span', 'tag', 'desde ' + dM(r.since))); } return n; }
+  function fundRow(id) { return { id: id, name: A[id].name, color: color(id), fund: true }; }
+  function th(x, c) { var n = el('th', c); if (typeof x === 'string') n.textContent = x; else n.appendChild(x); return n; }
+  function tint(v, max) { if (bad(v) || !max) return ''; var k = Math.min(1, Math.abs(v) / max); return 'color-mix(in srgb, var(' + (v >= 0 ? '--up' : '--down') + ') ' + Math.round(k * 46) + '%, var(--ground))'; }
+
+  function table(id, rs, cols, def) {
+    var t = clear($(id)); if (!rs.length) return;
+    var so = S.sort[id] || (S.sort[id] = { k: def, dir: -1 }), h = el('tr');
+    h.appendChild(th('Fundo'));
+    cols.forEach(function (c) {
+      var x = el('th'), b = el('button', '', c[1] + (so.k === c[0] ? (so.dir < 0 ? ' ↓' : ' ↑') : '')); b.type = 'button';
+      if (so.k === c[0]) x.setAttribute('aria-sort', so.dir < 0 ? 'descending' : 'ascending');
+      b.addEventListener('click', function () { S.sort[id] = { k: c[0], dir: so.k === c[0] ? -so.dir : -1 }; render(); });
+      x.appendChild(b); h.appendChild(x);
     });
-
-    searchEl.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        if (!openList) {
-          openResults();
-          return;
-        }
-        highlight += e.key === 'ArrowDown' ? 1 : -1;
-        if (highlight < 0) highlight = matches.length - 1;
-        if (highlight >= matches.length) highlight = 0;
-        syncHighlight();
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        if (openList && matches[highlight]) pick(matches[highlight]);
-      } else if (e.key === 'Escape') {
-        if (openList) {
-          e.preventDefault();
-          closeResults();
-        } else if (searchEl.value) {
-          searchEl.value = '';
-        }
-      }
+    t.appendChild(kids(el('thead'), h));
+    var bd = el('tbody'), kf = cols.filter(function (c) { return c[0] === so.k; })[0];
+    rs.slice().sort(function (a, b) { var x = kf[2](a), y = kf[2](b); x = bad(x) ? -1e9 : x; y = bad(y) ? -1e9 : y; return (x - y) * so.dir; }).forEach(function (r) {
+      var tr = kids(el('tr'), th(fname(r)));
+      cols.forEach(function (c) { var v = c[2](r); tr.appendChild(el('td', bad(v) ? 'na' : '', c[3](v))); });
+      bd.appendChild(tr);
     });
+    t.appendChild(bd);
+  }
+  var p1 = function (v) { return pct(v, 1); }, q1 = function (v) { return plain(v, 1); }, q0 = function (v) { return plain(v, 0); }, n2 = function (v) { return num(v, 2); }, i0 = function (v) { return bad(v) ? '–' : String(v); };
+  var M = function (k) { return function (r) { return r.m[k]; }; };
 
-    document.getElementById('reset').addEventListener('click', function () {
-      state.funds = [];
-      state.slots = {};
-      render();
+  function heat(id, rs, heads, cell, max) {
+    var t = clear($(id)); if (!rs.length) return;
+    var h = kids(el('tr'), th('')); heads.forEach(function (x) { h.appendChild(x instanceof Node ? kids(el('th'), x) : th(x)); });
+    t.appendChild(kids(el('thead'), h)); var b = el('tbody');
+    rs.forEach(function (r) {
+      var tr = kids(el('tr'), th(fname({ name: r.name, color: r.color, fund: r.fund })));
+      heads.forEach(function (_, j) { var c = cell(r, j), td = el('td', bad(c.v) ? 'na' : '', bad(c.v) ? '–' : c.t || pct(c.v)); if (c.sub) td.appendChild(el('small', '', c.sub)); td.style.background = tint(c.c === undefined ? c.v : c.c, max); tr.appendChild(td); });
+      b.appendChild(tr);
     });
+    t.appendChild(b);
+  }
+  function between(id, a, b) { var f = A[id].f; return f[a] === null || f[b] === null || A[id].d[0] > a ? null : (f[b] / f[a] - 1) * 100; }
+  function endBefore(iso) { var i = -1; while (i < END && CAL[i + 1] < iso) i++; return i; }
 
-    /* ---------------- render ---------------- */
+  function drawHeat(rs) {
+    var exc = S.heat === 'exc', y1 = +DATA.asof.slice(0, 4), ys = [], ms = [], i;
+    for (i = y1 - 4; i <= y1; i++) ys.push([endBefore(i + '-01-01'), Math.min(END, endBefore((i + 1) + '-01-01')), String(i)]);
+    var m0 = +DATA.asof.slice(5, 7) - 1;
+    for (i = 11; i >= 0; i--) { var a = new Date(Date.UTC(y1, m0 - i, 1)).toISOString().slice(0, 10), b = new Date(Date.UTC(y1, m0 - i + 1, 1)).toISOString().slice(0, 10); ms.push([endBefore(a), Math.min(END, endBefore(b)), dM(a)]); }
+    var use = exc ? rs.filter(function (r) { return r.id !== 'CDI'; }) : rs;
+    function cell(P) { return function (r, j) { var v = between(r.id, P[j][0], P[j][1]); if (v !== null && exc) v -= between('CDI', P[j][0], P[j][1]); return { v: v }; }; }
+    function mx(P) { var c = cell(P), m = 0; use.forEach(function (r) { P.forEach(function (_, j) { m = Math.max(m, Math.abs(c(r, j).v || 0)); }); }); return m; }
+    heat('h-year', use, ys.map(function (p) { return p[2]; }), cell(ys), mx(ys));
+    heat('h-month', use, ms.map(function (p) { return p[2]; }), cell(ms), mx(ms));
+    text('s-heat', (exc ? 'Quantos pontos acima (azul) ou abaixo (laranja) do CDI.' : 'Azul para ganho, laranja para perda.') + ' ' + y1 + ' e dezembro vão até ' + dBR(DATA.asof).slice(0, 5) + '.');
+  }
 
-    function periodLabel() {
-      for (var i = 0; i < PERIODS.length; i++) if (PERIODS[i].id === state.period) return PERIODS[i].label;
-      return '';
+  /* ---------- painéis de risco ---------- */
+  var PAN = {
+    risco: ['Tamanho do risco', [['vol', 'Volatilidade', 'Quanto oscila em um ano', q1], ['maxdd', 'Pior queda', 'Do topo ao fundo, no período', q1], ['curdd', 'Abaixo do topo hoje', 'Zero quer dizer na máxima', q1], ['cvar', 'Dia ruim típico', 'Média dos 5% piores dias (CVaR)', q1], ['var95', 'Perda que 95% dos dias não passam', 'VaR diário', q1], ['under', 'Maior tempo abaixo do topo', 'Em pregões', i0]]],
+    premio: ['O risco foi pago?', [['sharpe', 'Sharpe', '', n2], ['sortino', 'Sortino', 'Sharpe que só conta oscilação ruim', n2], ['calmar', 'Calmar', 'Retorno ao ano sobre a pior queda', n2], ['pcdi', '% do CDI', 'No período do próprio fundo', q0], ['posm', 'Meses no positivo', 'Do total de meses do período', q0], ['win', '12 meses acima do CDI', '% das janelas desde ago/2021', q0]]],
+    ref: ['Contra a referência', [['alpha', 'Alfa', 'Ganho ao ano além do explicado pela referência', p1], ['beta', 'Beta', '1,00 acompanha a referência', n2], ['te', 'Tracking error', 'Quanto se afasta da referência', q1], ['info', 'Information ratio', 'Prêmio por se afastar', n2], ['up', 'Captura de alta', 'Parte das altas que o fundo pegou', q0], ['dn', 'Captura de baixa', 'Parte das quedas; menor é melhor', q0]]]
+  };
+  var winC = {};
+  function win(id) {
+    if (id === 'CDI') return null;
+    if (winC[id] !== undefined) return winC[id];
+    var a = A[id], w = 0, t = 0; for (var j = 252; j < a.d.length; j++) { t++; if (a.v[j] / a.v[j - 252] > A.CDI.f[a.d[j]] / A.CDI.f[a.d[j - 252]]) w++; }
+    return winC[id] = t ? w / t * 100 : null;
+  }
+  function bars(rs, get, fmt) {
+    var f = document.createDocumentFragment(), v = rs.map(get), ok = v.filter(function (x) { return !bad(x); }).concat(0), lo = Math.min.apply(null, ok), hi = Math.max.apply(null, ok), sp = hi - lo || 1;
+    rs.forEach(function (r, i) {
+      var t = el('span', 'tr'), z = el('i'); z.style.left = -lo / sp * 100 + '%'; t.appendChild(z);
+      if (!bad(v[i])) { var b = el('b'); b.style.left = (Math.min(v[i], 0) - lo) / sp * 100 + '%'; b.style.width = Math.abs(v[i]) / sp * 100 + '%'; b.style.background = r.color; t.appendChild(b); }
+      var n = el('span', '', r.name); n.title = r.name;
+      f.appendChild(kids(el('div', 'br' + (r.fund ? '' : ' bn')), n, t, el('span', '', fmt(v[i]))));
+    });
+    return f;
+  }
+  function drawPan(rs) {
+    var P = PAN[S.pan], h = clear($('panels')), isR = S.pan === 'ref';
+    text('t-pan', P[0]);
+    var u = isR ? rs.filter(function (r) { return r.fund; }) : rs, g = {};
+    $('ref').hidden = !isR;
+    u.forEach(function (r) { if (r.fund) (g[r.m.ref] = g[r.m.ref] || []).push(r.name); });
+    text('s-pan', isR ? (S.period === '30d' ? '30 dias são pregões de menos para estas contas. Escolha um período maior.' : Object.keys(g).map(function (k) { return g[k].join(', ') + ' contra ' + RNAME[k]; }).join('. ') + '.') : 'Cada quadro tem a própria escala.');
+    if (!u.length) { h.appendChild(el('p', 'empty', 'Escolha ao menos um fundo.')); return; }
+    P[1].forEach(function (d) {
+      var sub = d[0] === 'sharpe' ? 'Margem de erro nesta janela: ±' + num(1 / Math.sqrt(Math.max.apply(null, u.map(function (r) { return r.m.yrs; }))), 1) : d[2];
+      h.appendChild(kids(el('div', 'pn'), el('h3', '', d[1]), el('p', '', sub), bars(u, d[0] === 'win' ? function (r) { return win(r.id); } : M(d[0]), d[3])));
+    });
+  }
+
+  /* ---------- métricas móveis ---------- */
+  var ROLL = { exc: ['Acima do CDI', 'Retorno dos 12 meses anteriores menos o CDI, em pontos', '%', p1], vol: ['Volatilidade', 'Volatilidade dos 12 meses anteriores', '%', q1], beta: ['Beta', 'Beta dos 12 meses anteriores contra a referência de cada fundo', '', n2] };
+  function rolling(id, k) {
+    var a = A[id], W = 252, d = [], v = [], n = a.d.length, i, j;
+    if (k === 'beta') { var B = A[refOf(id)]; if (refOf(id) === 'CDI') return { d: d, v: v }; }
+    var X = [0], XX = [0], Y = [0], YY = [0], XY = [0];
+    for (i = 1; i < n; i++) { var x = a.v[i] / a.v[i - 1] - 1, y = k === 'beta' ? B.f[a.d[i]] / B.f[a.d[i - 1]] - 1 : 0; X[i] = X[i - 1] + x; XX[i] = XX[i - 1] + x * x; Y[i] = Y[i - 1] + y; YY[i] = YY[i - 1] + y * y; XY[i] = XY[i - 1] + x * y; }
+    for (i = W; i < n; i += (n - 1 - i) % 5 || 5) {
+      j = i - W; var sx = X[i] - X[j], q;
+      if (k === 'exc') q = (a.v[i] / a.v[j] - A.CDI.f[a.d[i]] / A.CDI.f[a.d[j]]) * 100;
+      else if (k === 'vol') q = Math.sqrt(Math.max(0, (XX[i] - XX[j] - sx * sx / W) / (W - 1)) * 252) * 100;
+      else { var sy = Y[i] - Y[j]; q = (XY[i] - XY[j] - sx * sy / W) / (YY[i] - YY[j] - sy * sy / W); }
+      d.push(a.d[i]); v.push(q);
     }
+    return { d: d, v: v };
+  }
+  function drawRoll(rs) {
+    var R = ROLL[S.roll], none = [];
+    text('s-roll', R[1] + '. Histórico inteiro, não segue o período escolhido.');
+    var ss = rs.filter(function (r) { return S.roll === 'beta' ? r.fund : r.id !== 'CDI'; }).map(function (r) { var q = rolling(r.id, S.roll); if (!q.d.length) none.push(r.name); return { name: r.name, color: r.color, dash: r.dash, d: q.d, v: q.v, end: q.v.length ? R[3](q.v[q.v.length - 1]) : '' }; });
+    if (none.length && S.roll === 'beta') text('s-roll', R[1] + '. Não se aplica a ' + none.join(', ') + ', que tem o CDI como referência.');
+    lines($('p-roll'), ss, { from: 252, h: function (w) { return Math.max(230, Math.min(330, w * .3)); }, fmt: R[3], unit: R[2], zero: S.roll === 'beta' ? 1 : 0, label: R[1], empty: 'Sem dados para esta métrica com os fundos escolhidos.' });
+  }
 
-    function render() {
-      var res = activeRows();
-      var rows = res.rows;
+  /* ---------- crises ---------- */
+  var epC = {};
+  function episodes(id) {
+    if (epC[id]) return epC[id];
+    var a = A[id], c = [], W = 21; for (var i = W; i < a.d.length; i++) c.push([a.v[i] / a.v[i - W] - 1, a.d[i - W], a.d[i]]);
+    c.sort(function (x, y) { return x[0] - y[0]; }); var o = [];
+    c.forEach(function (e) { if (o.length < 5 && e[0] < 0 && o.every(function (p) { return e[2] <= p[1] || e[1] >= p[2]; })) o.push(e); });
+    return epC[id] = o.sort(function (x, y) { return x[1] - y[1]; });
+  }
+  function back(id, a, b) { var f = A[id].f, v = f[a]; for (var i = b; i <= END; i++) if (f[i] >= v) return i - b; return null; }
+  function drawCr(rs) {
+    var id = S.cr, E = episodes(id), nm = RNAME[id];
+    text('s-cr', 'Os cinco piores meses (21 pregões) do ' + nm + ' desde agosto de 2021 e o que cada fundo fez neles. Embaixo, quantos pregões até recuperar o valor de antes.');
+    var use = rs.filter(function (r) { return r.id !== 'CDI' && r.id !== id; }).concat([{ id: id, name: nm, color: 'var(--b-ibov)', fund: false }]);
+    var heads = E.map(function (e) { var n = el('span', '', dD(CAL[e[1]]) + ' a'); n.appendChild(document.createElement('br')); n.appendChild(document.createTextNode(dD(CAL[e[2]]) + ' ' + CAL[e[2]].slice(0, 4))); return n; });
+    var mx = 0, C = use.map(function (r) { return E.map(function (e) { var v = between(r.id, e[1], e[2]); mx = Math.max(mx, Math.abs(v || 0)); if (v === null) return { v: null, sub: 'não existia' }; var k = v < 0 ? back(r.id, e[1], e[2]) : null; return { v: v, sub: v >= 0 ? 'não caiu' : k === null ? 'não voltou' : 'voltou em ' + k }; }); });
+    heat('h-cr', use, heads, function (r, j) { return C[use.indexOf(r)][j]; }, mx);
 
-      buildPeriod();
-      buildBenches();
-      buildSelected();
-      updateSearchState();
+    var h = clear($('worst')), fs = rs.filter(function (r) { return r.fund || r.id === 'IBOV'; });
+    if (!fs.length) return;
+    fs.forEach(function (r) {
+      var a = A[r.id], pk = 0, best = [0, 0, 0]; for (var i = 1; i < a.v.length; i++) { if (a.v[i] >= a.v[pk]) pk = i; else if (a.v[i] / a.v[pk] - 1 < best[0]) best = [a.v[i] / a.v[pk] - 1, pk, i]; }
+      var rec = null; for (i = best[2]; i < a.v.length; i++) if (a.v[i] >= a.v[best[1]] && i > best[2]) { rec = i; break; }
+      var P = function (i) { return (MS[a.d[i]] - MS[0]) / (MS[END] - MS[0]) * 100; }, last = a.v.length - 1, tk = el('div', 'tk'), b = el('b'), u = el('u');
+      b.style.cssText = 'left:' + P(best[1]) + '%;width:max(3px,' + (P(best[2]) - P(best[1])) + '%);background:' + r.color;
+      u.style.cssText = 'left:' + P(best[2]) + '%;width:' + (P(rec === null ? last : rec) - P(best[2])) + '%;background:' + r.color;
+      kids(tk, b, u);
+      var tx = el('div'); tx.appendChild(el('b', 'num', plain(best[0] * 100, best[0] > -.01 ? 2 : 1))); tx.appendChild(document.createTextNode(' em ' + (best[2] - best[1]) + ' pregões'));
+      tx.appendChild(el('small', '', rec === null ? 'ainda não voltou ao topo de ' + dM(CAL[a.d[best[1]]]) : 'voltou ao topo ' + (rec - best[2]) + ' pregões depois'));
+      h.appendChild(kids(el('div', 'dr'), fname(r), tk, tx));
+    });
+    var y = el('div', 'yrs'), yx = el('div'); [2022, 2023, 2024, 2025, 2026].forEach(function (n) { var s = el('span', '', String(n)); s.style.left = (Date.UTC(n, 0, 1) - MS[0]) / (MS[END] - MS[0]) * 100 + '%'; yx.appendChild(s); });
+    h.appendChild(kids(y, el('span'), yx, el('span')));
+  }
 
-      document.getElementById('sel-count').textContent =
-        state.funds.length + ' de ' + MAX_FUNDS + ' selecionados';
-
-      var w0 = calWindow(state.period);
-      var range = fmtDate(CAL[w0.start]) + ' — ' + fmtDate(CAL[CAL.length - 1]);
-      document.getElementById('chart-sub').textContent = 'Base 100 · ' + range;
-      ['sub-retorno', 'rc-sub'].forEach(function (id) {
-        document.getElementById(id).textContent = periodLabel() + ' · ' + range;
+  /* ---------- diversificação ---------- */
+  function weekly(id, from) { var a = A[id], o = []; for (var i = END; i - 5 >= from; i -= 5) o.push(a.f[i - 5] === null || a.d[0] > i - 5 ? null : a.f[i] / a.f[i - 5] - 1); return o; }
+  function corr(x, y) { var a = [], b = []; x.forEach(function (v, i) { if (v !== null && y[i] !== null) { a.push(v); b.push(y[i]); } }); var s = sd(a) * sd(b); return a.length < 20 || s < 1e-14 ? null : cov(a, b) / s; }
+  function common(p, q) {
+    var m = {}, o = [], t = 0; A[p].cart.pos.forEach(function (x) { if (x[3] && x[1] !== 'Títulos públicos') m[x[0]] = x[2]; });
+    A[q].cart.pos.forEach(function (x) { if (x[3] && x[1] !== 'Títulos públicos' && m[x[0]]) { o.push([x[0], m[x[0]], x[2]]); t += Math.min(m[x[0]], x[2]); } });
+    return { t: t * 100, l: o.sort(function (a, b) { return Math.min(b[1], b[2]) - Math.min(a[1], a[2]); }) };
+  }
+  function matrix(id, L, get, max, fmt, click) {
+    var t = clear($(id)), h = kids(el('tr'), th('')); L.forEach(function (r) { h.appendChild(th(r.name)); }); t.appendChild(kids(el('thead'), h)); var b = el('tbody');
+    L.forEach(function (r, i) {
+      var tr = kids(el('tr'), th(fname(r)));
+      L.forEach(function (c, j) {
+        if (i === j) { tr.appendChild(el('td', 'off na', '·')); return; }
+        var v = get(i, j), td = el('td', click ? '' : 'off', click ? null : fmt(v)); td.style.background = tint(v, max);
+        if (click) { var k = [r.id, c.id].sort().join('-'), bt = el('button', '', fmt(v)); bt.type = 'button'; bt.setAttribute('aria-pressed', String(S.pair === k)); bt.setAttribute('aria-label', r.name + ' e ' + c.name + ': ' + fmt(v)); bt.addEventListener('click', function () { S.pair = k; drawDiv(); }); td.appendChild(bt); }
+        tr.appendChild(td);
       });
-      document.getElementById('sub-categoria').textContent = peerSubtitle(rows);
-
-      drawLegend(rows);
-      drawPerf(rows);
-      drawScatter(rows);
-      drawDD(rows);
-      GROUPS.forEach(function (g) { drawTable(g, rows); });
-      drawPanels(rows);
-    }
-
-    document.getElementById('stamp-asof').textContent = fmtDate(DATA.asof);
-    document.getElementById('stamp-count').textContent = String(
-      Object.keys(DATA.assets).filter(function (id) {
-        return DATA.assets[id].cat;
-      }).length
-    );
-
-    var rt;
-    window.addEventListener('resize', function () {
-      clearTimeout(rt);
-      rt = setTimeout(render, 120);
+      b.appendChild(tr);
     });
+    t.appendChild(b);
+  }
+  function corrFrom() { return S.period === '5a' ? startOf('5a') : startOf('12m'); }
+  function drawDiv() {
+    var L = S.funds.map(fundRow), box = clear($('common'));
+    text('s-corr', 'Retornos semanais de ' + (S.period === '5a' ? '5 anos' : '12 meses') + '. 1,00 anda junto, 0 não tem relação, negativo anda ao contrário.');
+    var LC = L.concat(BENCHES.filter(function (b) { return b[0] === 'IBOV' && S.bench.IBOV; }).map(function (b) { return { id: b[0], name: b[1], color: b[3], fund: false }; }));
+    if (L.length < 2) { ['h-corr', 'h-ov'].forEach(function (i) { clear($(i)); }); box.textContent = 'Escolha ao menos dois fundos para comparar.'; return; }
+    var W = LC.map(function (r) { return weekly(r.id, corrFrom()); });
+    matrix('h-corr', LC, function (i, j) { return corr(W[i], W[j]); }, 1, n2);
+    var C = {}, top = null, mx = 0;
+    L.forEach(function (a, i) { L.forEach(function (b, j) { if (j <= i) return; var k = [a.id, b.id].sort().join('-'), c = common(k.split('-')[0], k.split('-')[1]); C[k] = c; mx = Math.max(mx, c.t); if (!top || c.t > C[top].t) top = k; }); });
+    if (!C[S.pair]) S.pair = top;
+    matrix('h-ov', L, function (i, j) { return C[[L[i].id, L[j].id].sort().join('-')].t; }, Math.max(20, mx), q0, true);
+    var p = S.pair.split('-'), c = C[S.pair];
+    box.appendChild(el('h3', '', A[p[0]].name + ' e ' + A[p[1]].name));
+    if (!c.l.length) { box.appendChild(el('p', '', 'Nenhum papel em comum entre as posições identificáveis.')); return; }
+    box.appendChild(el('p', '', c.l.length + (c.l.length > 1 ? ' papéis' : ' papel') + ' em comum, ' + plain(c.t) + ' do patrimônio coincidente. Os maiores:'));
+    var t = el('table'), tb = el('tbody'); t.appendChild(kids(el('thead'), kids(el('tr'), th('Papel'), th(A[p[0]].name), th(A[p[1]].name))));
+    c.l.slice(0, 8).forEach(function (x) { tb.appendChild(kids(el('tr'), th(x[0]), el('td', '', plain(x[1] * 100)), el('td', '', plain(x[2] * 100)))); });
+    box.appendChild(kids(el('div', 'sc'), kids(t, tb)));
+  }
 
-    render();
-  })();
+  /* ---------- carteira ---------- */
+  function drawPorts() {
+    var h = clear($('ports'));
+    if (!S.funds.length) { h.appendChild(el('p', 'empty', 'Escolha ao menos um fundo.')); return; }
+    function br(n, w, mx, c) { var t = el('span', 'tr'), b = el('b'); b.style.cssText = 'left:0;width:' + w / mx * 100 + '%;background:' + c; t.appendChild(b); var s = el('span', '', n); s.title = n; return kids(el('div', 'br'), s, t, el('span', '', plain(w * 100))); }
+    S.funds.forEach(function (id) {
+      var c = A[id].cart, o = el('div', 'port'), col = color(id), a = el('div'), b = el('div'), g = c.mix.reduce(function (s, m) { return s + m[1]; }, 0);
+      o.appendChild(kids(el('div'), kids(el('h3'), fname(fundRow(id))), el('small', '', 'Carteira de ' + dM(c.m) + (c.net < .9 ? ', com ' + plain(c.net * 100, 0) + ' do patrimônio divulgado' : '') + (g > 1.3 ? '. Exposição bruta de ' + num(g, 1) + ' vezes o patrimônio' : '') + (c.short >= .01 ? '. Vendido em ações: ' + plain(c.short * 100, 0) : ''))));
+      a.appendChild(el('h4', '', 'Onde está')); c.mix.slice(0, 5).forEach(function (m) { a.appendChild(br(m[0], m[1], c.mix[0][1], col)); });
+      b.appendChild(el('h4', '', 'Maiores posições')); c.pos.slice(0, 8).forEach(function (p) { b.appendChild(br(p[0], p[2], c.pos[0][2], col)); });
+      h.appendChild(kids(o, a, b));
+    });
+  }
+
+  /* ---------- ficha ---------- */
+  function fee(i) { return i.nd ? 'não informada na base' : i.adm === null || i.adm === undefined ? (bad(i.max) ? '–' : 'até ' + num(i.max, 2) + '%') : num(i.adm, 2) + '% ao ano'; }
+  function dias(n) { return n === 0 ? 'no mesmo dia' : n === null ? '–' : n + (n > 1 ? ' dias' : ' dia'); }
+  function drawFicha() {
+    var t = clear($('tb-ficha')), h = kids(el('tr'), th('')); if (!S.funds.length) return;
+    S.funds.forEach(function (id) { h.appendChild(th(fname(fundRow(id)))); }); t.appendChild(kids(el('thead'), h)); var b = el('tbody');
+    function row(n, f) { var tr = kids(el('tr'), th(n)); S.funds.forEach(function (id) { var x = f(A[id].info, A[id], id), td = el('td'); if (!Array.isArray(x)) x = [x]; if (x[0] instanceof Node) td.appendChild(x[0]); else td.textContent = x[0]; if (x[1]) td.appendChild(x[1] instanceof Node ? x[1] : el('small', '', x[1])); tr.appendChild(td); }); b.appendChild(tr); }
+    row('Gestora', function (i, a) { return [a.manager, a.ex ? 'antes: ' + a.ex : '']; });
+    row('Dinheiro do resgate', function (i) { return [i.d[2] === null ? '–' : 'em ' + dias(i.d[2]), i.d[1] === null ? '' : 'cota do resgate: ' + dias(i.d[1])]; });
+    row('Carência e saída', function (i) { var x = []; if (i.lock) x.push(i.lock + ' dias de carência'); if (i.exit) x.push('taxa de saída de ' + num(i.exit, 0) + '%'); return x.length ? x.join(', ') : 'nada informado'; });
+    row('Taxa de administração', function (i) { return [fee(i), !i.nd && !bad(i.adm) && i.max > i.adm ? 'máxima de ' + num(i.max, 2) + '% com os fundos investidos' : '']; });
+    row('Taxa de performance', function (i) { return bad(i.perf) ? 'não informada' : [num(i.perf, i.perf % 1 ? 1 : 0) + '%', i.perfB ? 'referência: ' + i.perfB : '']; });
+    row('Aplicação mínima', function (i) { return bad(i.min) ? 'não informada' : reais(i.min); });
+    row('Quem pode investir', function (i) { return i.publico === 'Qualificado' ? 'Investidor qualificado' : i.publico || '–'; });
+    row('Patrimônio', function (i, a, id) {
+      var p = i.pl, g = svg('svg', { viewBox: '0 0 120 28', 'aria-hidden': 'true' }), mx = Math.max.apply(null, p.map(function (x) { return x[1]; }));
+      g.appendChild(svg('path', { d: p.map(function (x, k) { return (k ? 'L' : 'M') + (k / (p.length - 1) * 118 + 1).toFixed(1) + ' ' + (26 - x[1] / mx * 24).toFixed(1); }).join(''), fill: 'none', stroke: color(id), 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+      return [kids(el('span'), document.createTextNode(money(p[p.length - 1][1])), g), 'pico de ' + money(mx) + ' em ' + dM(p.filter(function (x) { return x[1] === mx; })[0][0])];
+    });
+    row('Entrou ou saiu em 12 meses', function (i) { var v = i.flow12 / 1e6; return [(v > 0 ? 'entraram ' : 'saíram ') + money(Math.abs(v)), 'captação menos resgates']; });
+    row('Cotistas', function (i) { return i.pl[i.pl.length - 1][2].toLocaleString('pt-BR'); });
+    row('Início', function (i) { return dBR(i.inicio); });
+    row('Regulamento', function (i, a) { if (!i.reg) return 'sem link na base'; var l = el('a', '', 'Abrir na CVM'); l.href = i.reg; l.target = '_blank'; l.rel = 'noopener'; l.setAttribute('aria-label', 'Regulamento de ' + a.name + ' na CVM'); return [l, 'CNPJ ' + i.cnpj.replace(/^(..)(...)(...)(....)(..)$/, '$1.$2.$3/$4-$5')]; });
+    t.appendChild(b);
+  }
+
+  function drawRank() {
+    var h = clear($('rank')), f = S.funds.filter(function (id) { return A[id].top; });
+    var ds = f.map(function (id) { return A[id].off.asof; }).filter(Boolean).sort();
+    text('s-rank', 'Barra mais longa, posição melhor. Cada fundo contra os da própria classe Anbima, em janelas fixas' + (ds.length ? ' apuradas em ' + dBR(ds[ds.length - 1]) : '') + '. Não segue o período escolhido.');
+    if (!f.length) { h.appendChild(el('p', 'empty', 'Escolha ao menos um fundo.')); return; }
+    [['ret_12m', 'Retorno em 12 meses'], ['ret_ytd', 'Retorno no ano'], ['sharpe', 'Sharpe de 1 ano']].forEach(function (k) {
+      var p = el('div', 'pn'); p.appendChild(el('h3', '', k[1]));
+      f.forEach(function (id) {
+        var t = A[id].top[k[0]], n = (DATA.peerTotals[A[id].cls] || {})[k[0]], tr = el('span', 'tr'), b = el('b'), s = el('span', '', A[id].name);
+        if (!bad(t)) { b.style.cssText = 'left:0;width:' + Math.max(1, (1 - t) * 100) + '%;background:' + color(id); tr.appendChild(b); }
+        s.title = A[id].cls + (n ? ', ' + n.toLocaleString('pt-BR') + ' fundos' : '');
+        p.appendChild(kids(el('div', 'br'), s, tr, el('span', '', bad(t) ? '–' : 'top ' + Math.max(1, Math.round(t * 100)) + '%')));
+      });
+      h.appendChild(p);
+    });
+  }
+
+  /* ---------- resumo ---------- */
+  function drawTop(rs) {
+    var f = rs.filter(function (r) { return r.fund; }), P = PERIODS.filter(function (p) { return p[0] === S.period; })[0], from = startOf(S.period);
+    var c = clear($('cards')), q = clear($('find'));
+    text('s-resumo', dBR(CAL[from]) + ' a ' + dBR(DATA.asof));
+    if (!f.length) { text('t-resumo', 'Escolha até seis fundos para começar'); c.appendChild(el('p', 'empty', 'Busque pelo nome do fundo ou da gestora, no alto da página.')); return; }
+    var by = function (k, s) { return f.slice().sort(function (a, b) { return s * (b.m[k] - a.m[k]); })[0]; };
+    var full = f.filter(function (r) { return !r.since; }), pool = full.length ? full : f;
+    var best = pool.slice().sort(function (a, b) { return b.m.cum - a.m.cum; })[0], beat = f.filter(function (r) { return r.m.cum > r.m.cdi; }).length;
+    text('t-resumo', f.length === 1 ? P[2] + ', ' + best.name + ' rendeu ' + pct(best.m.cum) : P[2] + ', ' + (beat === 0 ? 'nenhum dos fundos bateu o CDI' : beat === f.length ? 'todos os fundos bateram o CDI' : (beat === 1 ? '1 dos ' : beat + ' dos ') + f.length + ' fundos ' + (beat === 1 ? 'bateu' : 'bateram') + ' o CDI'));
+    function fact(l, t) { q.appendChild(kids(el('div'), el('small', '', l), document.createTextNode(t))); }
+    if (f.length > 1) {
+      fact('Maior retorno', best.name + ', ' + pct(best.m.cum) + (best.m.pcdi ? ', ou ' + plain(best.m.pcdi, 0) + ' do CDI' : ''));
+      var calm = by('maxdd', 1), wild = by('maxdd', -1); fact('Queda mais leve e mais funda', calm.name + ' (' + plain(calm.m.maxdd) + ') e ' + wild.name + ' (' + plain(wild.m.maxdd) + ')');
+      var W = f.map(function (r) { return weekly(r.id, corrFrom()); }), pr = null; f.forEach(function (a, i) { f.forEach(function (b, j) { if (j > i) { var k = corr(W[i], W[j]); if (k !== null && (!pr || k > pr[0])) pr = [k, a.name, b.name]; } }); });
+      if (pr) fact('Os que mais andam juntos', pr[1] + ' e ' + pr[2] + ', correlação de ' + num(pr[0], 2));
+    }
+    f.forEach(function (r) {
+      var a = A[r.id], i = a.info, d = el('dl'), n = el('div', 'nm'), dt = el('i'); dt.style.background = r.color; kids(n, dt, el('span', '', r.name));
+      [['Oscilação ao ano', plain(r.m.vol)], ['Pior queda', plain(r.m.maxdd)], ['Resgate em', i.d[2] === null ? '–' : dias(i.d[2])], ['Administração', i.nd ? '–' : fee(i).replace(' ao ano', '')]].forEach(function (x) { d.appendChild(el('dt', '', x[0])); d.appendChild(el('dd', 'num', x[1])); });
+      var bs = el('div', 'bs', r.m.pcdi !== null ? plain(r.m.pcdi, 0) + ' do CDI' : pct(r.m.cum - r.m.cdi).replace('%', '') + ' pontos contra o CDI');
+      if (r.since) { bs.appendChild(document.createTextNode(' ')); bs.appendChild(el('span', 'tag', 'desde ' + dM(r.since))); }
+      c.appendChild(kids(el('div', 'fc'), n, el('div', 'mg', a.manager + ', ' + a.cat.toLowerCase()), el('div', 'big num', pct(r.m.cum)), bs, d));
+    });
+  }
+
+  /* ---------- controles ---------- */
+  function seg(id, opts, k, after) {
+    var h = clear($(id)); opts.forEach(function (o) { var b = el('button', '', o[3] ? null : o[1]); if (o[3]) kids(b, el('span', 'lg', o[1]), el('span', 'sm', o[3])); b.type = 'button'; b.setAttribute('aria-pressed', String(S[k] === o[0])); b.addEventListener('click', function () { S[k] = o[0]; (after || render)(); var n = $(id).children[opts.indexOf(o)]; if (n) n.focus({ preventScroll: true }); }); h.appendChild(b); });
+  }
+  function controls() {
+    seg('period', PERIODS, 'period');
+    seg('heatmode', [['ret', 'Retorno'], ['exc', 'Contra o CDI']], 'heat');
+    seg('panmode', [['risco', 'Risco'], ['premio', 'Prêmio'], ['ref', 'Referência']], 'pan');
+    seg('rollmode', Object.keys(ROLL).map(function (k) { return [k, ROLL[k][0]]; }), 'roll');
+    seg('crmode', [['IBOV', 'Bolsa'], ['IMAB', 'Juros reais']], 'cr');
+    var h = clear($('benches'));
+    BENCHES.forEach(function (b) { var n = el('button', 'bt'); n.type = 'button'; n.setAttribute('aria-pressed', String(S.bench[b[0]])); n.title = 'Mostrar ou esconder ' + b[1]; kids(n, key({ color: b[3], dash: b[2] }), el('span', 'lg', b[1]), el('span', 'sm', b[0] === 'IBOV' ? 'Ibov' : b[1])); n.addEventListener('click', function () { S.bench[b[0]] = !S.bench[b[0]]; render(); }); h.appendChild(n); });
+    var p = clear($('pills'));
+    S.funds.forEach(function (id) {
+      var i = el('i'), x = el('button'), g = svg('svg', { width: 12, height: 12, viewBox: '0 0 12 12', 'aria-hidden': 'true' }); i.style.background = color(id); x.type = 'button'; x.setAttribute('aria-label', 'Remover ' + A[id].name);
+      g.appendChild(svg('path', { d: 'M2 2l8 8M10 2l-8 8', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round' })); x.appendChild(g);
+      x.addEventListener('click', function () { drop(id); render(); }); p.appendChild(kids(el('span', 'pill'), i, el('span', '', A[id].name), x));
+    });
+    var k = clear($('quick')); k.appendChild(el('span', '', S.funds.length + ' de ' + MAX + ' fundos.'));
+    DATA.categories.forEach(function (c) {
+      var b = el('button', '', c === 'Ações' ? 'Maiores de ações' : c === 'Multimercado' ? 'Maiores multimercados' : 'Maiores de renda fixa'); b.type = 'button';
+      b.addEventListener('click', function () { S.funds = []; S.slots = {}; S.pair = null; DATA.order.filter(function (id) { return A[id].cat === c; }).sort(function (x, y) { var g = function (i) { var p = A[i].info.pl; return p[p.length - 1][1]; }; return g(y) - g(x); }).slice(0, 4).forEach(add); render(); }); k.appendChild(b);
+    });
+    var z = el('button', '', 'Limpar'); z.type = 'button'; z.addEventListener('click', function () { S.funds = []; S.slots = {}; S.pair = null; render(); }); if (S.funds.length) k.appendChild(z);
+    var full = S.funds.length >= MAX; inp.disabled = full; inp.placeholder = full ? 'Limite de 6: remova um' : 'Adicionar fundo ou gestora';
+  }
+  var refS = $('ref'); [['auto', 'Referência de cada tipo'], ['IBOV', 'Todos contra Ibovespa'], ['IHFA', 'Todos contra IHFA'], ['IMAB', 'Todos contra IMA-B'], ['CDI', 'Todos contra CDI']].forEach(function (o) { var n = el('option', '', o[1]); n.value = o[0]; refS.appendChild(n); });
+  refS.addEventListener('change', function () { S.ref = refS.value; render(); });
+
+  /* ---------- busca ---------- */
+  var inp = $('search'), list = $('results'), hi = 0, found = [], open = false;
+  function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function mark() { list.querySelectorAll('.opt').forEach(function (n, i) { n.setAttribute('aria-selected', String(i === hi)); if (i === hi) { inp.setAttribute('aria-activedescendant', n.id); n.scrollIntoView({ block: 'nearest' }); } }); }
+  function fill() {
+    clear(list); var q = norm(inp.value.trim()).split(/\s+/);
+    found = DATA.order.filter(function (id) { var a = A[id], h = norm([a.name, a.ex, a.manager, a.cat, a.full, a.info.cnpj].join(' ')); return q.every(function (w) { return h.indexOf(w) >= 0; }); });
+    var had = found.length; found = found.filter(function (id) { return S.funds.indexOf(id) < 0; });
+    hi = Math.max(0, Math.min(hi, found.length - 1));
+    if (!found.length) { list.appendChild(el('li', 'msg', had ? 'Já está na comparação.' : 'Nenhum fundo com “' + inp.value.trim() + '”. A base tem ' + DATA.order.length + ' fundos.')); return; }
+    var c = null; found.forEach(function (id, i) {
+      var a = A[id]; if (a.cat !== c) { c = a.cat; var g = el('li', 'group', c); g.setAttribute('role', 'presentation'); list.appendChild(g); }
+      var n = kids(el('li', 'opt'), el('b', '', a.name), el('span', '', (a.ex ? 'antes ' + a.ex + ', ' : '') + a.manager)); n.id = 'opt-' + id; n.setAttribute('role', 'option');
+      n.addEventListener('mousedown', function (e) { e.preventDefault(); pick(id); }); n.addEventListener('mousemove', function () { if (hi !== i) { hi = i; mark(); } }); list.appendChild(n);
+    }); mark();
+  }
+  function show() { if (inp.disabled) return; open = true; list.hidden = false; inp.setAttribute('aria-expanded', 'true'); fill(); }
+  function hide() { open = false; list.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); }
+  function pick(id) { add(id); inp.value = ''; hi = 0; render(); hide(); }
+  inp.addEventListener('focus', show); inp.addEventListener('click', show); inp.addEventListener('blur', hide);
+  inp.addEventListener('input', function () { hi = 0; show(); });
+  inp.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!open) return show(); hi = (hi + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % (found.length || 1); mark(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (open && found[hi]) pick(found[hi]); } else if (e.key === 'Escape') hide();
+  });
+
+  /* ---------- tela ---------- */
+  function render() {
+    var rs = rows(), from = startOf(S.period);
+    controls(); save();
+    drawTop(rs);
+    text('s-perf', 'Variação da cota de ' + dBR(CAL[from]) + ' a ' + dBR(DATA.asof) + '.');
+    lines($('p-perf'), rs.map(function (r) { return { name: r.name, color: r.color, dash: r.dash, d: r.s.d, v: r.s.v.map(function (v) { return (v / r.s.v[0] - 1) * 100; }), end: pct(r.m.cum) }; }), { from: from, unit: '%', fmt: p1, h: function (w) { return Math.max(270, Math.min(400, w * .36)); }, label: 'Retorno acumulado no período' });
+    var lg = clear($('leg')); rs.forEach(function (r) { lg.appendChild(kids(el('span'), key(r), el('span', '', r.name))); });
+    table('tb-retorno', rs, [['cum', 'Retorno', M('cum'), p1], ['cagr', 'Ao ano (CAGR)', M('cagr'), p1], ['pcdi', '% do CDI', M('pcdi'), q0], ['alpha', 'Alfa', M('alpha'), p1], ['sharpe', 'Sharpe', M('sharpe'), n2]], 'cum');
+    drawHeat(rs);
+    scatter(rs);
+    lines($('p-dd'), rs.filter(function (r) { return r.id !== 'CDI'; }).map(function (r) { return { name: r.name, color: r.color, dash: r.dash, d: r.s.d, v: r.m.dd, end: plain(r.m.maxdd), md: r.m.maxdd }; }), { from: from, unit: '%', fmt: q1, zeroTop: true, endAt: function (s) { return s.md; }, h: function (w) { return Math.max(280, Math.min(330, w * .6)); }, label: 'Queda desde o topo; o número ao lado é a pior queda' });
+    drawPan(rs);
+    var all = PAN.risco[1].concat(PAN.premio[1], PAN.ref[1]).map(function (d) { return [d[0], d[1].replace('Perda que 95% dos dias não passam', 'VaR 95%').replace('Dia ruim típico', 'CVaR 95%'), d[0] === 'win' ? function (r) { return win(r.id); } : M(d[0]), d[3]]; });
+    table('tb-risco', rs, all, 'vol');
+    drawRoll(rs); drawCr(rs); drawDiv(); drawPorts(); drawFicha(); drawRank();
+  }
+  text('asof', dBR(DATA.asof)); text('n-funds', String(DATA.order.length));
+
+  var links = [].slice.call(document.querySelectorAll('#nav a')), secs = links.map(function (a) { return $(a.getAttribute('href').slice(1)); }), cur = null;
+  function spy() { var k = 0; secs.forEach(function (s, i) { if (s.getBoundingClientRect().top < 160) k = i; }); if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) k = secs.length - 1; if (k === cur) return; cur = k; links.forEach(function (a, i) { if (i === k) { a.setAttribute('aria-current', 'true'); var n = $('nav'); n.scrollLeft = a.offsetLeft - n.offsetLeft - 40; } else a.removeAttribute('aria-current'); }); }
+  window.addEventListener('scroll', spy, { passive: true });
+  var tm, lw = 0; var ro = new ResizeObserver(function () { var w = document.body.clientWidth; if (w === lw) return; lw = w; clearTimeout(tm); tm = setTimeout(render, 80); }); 
+  render(); lw = document.body.clientWidth; ro.observe(document.body); spy();
+  window.__cmp = { S: S, metrics: metrics, slice: slice, startOf: startOf, rows: rows, render: render, episodes: episodes, common: common };
+})();
 </script>

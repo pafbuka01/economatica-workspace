@@ -1,5 +1,5 @@
 {
- "_comment": "Valores de referência do risk_stats da Economatica, coletados em 2026-12-07. `from` é o primeiro pregão que o risk_stats efetivamente usou, detectado pelo trading_days — a data que a API reporta em period.from nem sempre é ela. Comparação no intervalo fechado [from, to]. O IBOV tem tolerância própria (0,25 p.p.): o risk_stats e o benchmarks_history servem séries de Ibovespa que diferem ~0,08% no último pregão — conferido chamando as duas pontas. A série embarcada é a do benchmarks_history, sua fonte documentada.",
+ "_comment": "Valores de referência do risk_stats da Economatica, coletados em 2026-12-07. `from` é o primeiro pregão que o risk_stats efetivamente usou, detectado pelo trading_days — a data que a API reporta em period.from nem sempre é ela. Comparação no intervalo fechado [from, to]. O IBOV tem tolerância própria (0,25 p.p.): o risk_stats e o benchmarks_history servem séries de Ibovespa que diferem ~0,08% no último pregão — conferido chamando as duas pontas. A série embarcada é a do benchmarks_history, sua fonte documentada. `to_overrides`: fundos que, na coleta de 07/12, ainda não tinham a cota de 04/12 (última data da série coletada naquele dia). As janelas *18 são de 22/12, com corte em 18/12.",
  "tolerance": {
   "pct": 0.06,
   "days": 0,
@@ -465,6 +465,24 @@
    },
    "from_overrides": {
     "678325": "2022-11-07"
+   },
+   "to_overrides": {
+    "222836": "2026-12-03",
+    "295906": "2026-12-02",
+    "298761": "2026-12-03",
+    "309613": "2026-12-03",
+    "332232": "2026-12-03",
+    "412414": "2026-12-03",
+    "436054": "2026-12-03",
+    "468908": "2026-12-03",
+    "474819": "2026-12-03",
+    "474843": "2026-12-03",
+    "522767": "2026-12-03",
+    "526827": "2026-12-03",
+    "540285": "2026-12-03",
+    "678325": "2026-12-03",
+    "040177": "2026-12-03",
+    "010431": "2026-12-03"
    }
   },
   {
@@ -924,6 +942,24 @@
    },
    "from_overrides": {
     "678325": "2022-11-07"
+   },
+   "to_overrides": {
+    "222836": "2026-12-03",
+    "295906": "2026-12-02",
+    "298761": "2026-12-03",
+    "309613": "2026-12-03",
+    "332232": "2026-12-03",
+    "412414": "2026-12-03",
+    "436054": "2026-12-03",
+    "468908": "2026-12-03",
+    "474819": "2026-12-03",
+    "474843": "2026-12-03",
+    "522767": "2026-12-03",
+    "526827": "2026-12-03",
+    "540285": "2026-12-03",
+    "678325": "2026-12-03",
+    "040177": "2026-12-03",
+    "010431": "2026-12-03"
    }
   },
   {
@@ -1380,6 +1416,24 @@
      "max_drawdown_pct": 0,
      "trading_days": 250
     }
+   },
+   "to_overrides": {
+    "222836": "2026-12-03",
+    "295906": "2026-12-02",
+    "298761": "2026-12-03",
+    "309613": "2026-12-03",
+    "332232": "2026-12-03",
+    "412414": "2026-12-03",
+    "436054": "2026-12-03",
+    "468908": "2026-12-03",
+    "474819": "2026-12-03",
+    "474843": "2026-12-03",
+    "522767": "2026-12-03",
+    "526827": "2026-12-03",
+    "540285": "2026-12-03",
+    "678325": "2026-12-03",
+    "040177": "2026-12-03",
+    "010431": "2026-12-03"
    }
   },
   {
@@ -1836,6 +1890,24 @@
      "max_drawdown_pct": 0,
      "trading_days": 231
     }
+   },
+   "to_overrides": {
+    "222836": "2026-12-03",
+    "295906": "2026-12-02",
+    "298761": "2026-12-03",
+    "309613": "2026-12-03",
+    "332232": "2026-12-03",
+    "412414": "2026-12-03",
+    "436054": "2026-12-03",
+    "468908": "2026-12-03",
+    "474819": "2026-12-03",
+    "474843": "2026-12-03",
+    "522767": "2026-12-03",
+    "526827": "2026-12-03",
+    "540285": "2026-12-03",
+    "678325": "2026-12-03",
+    "040177": "2026-12-03",
+    "010431": "2026-12-03"
    }
   },
   {
@@ -2292,7 +2364,941 @@
      "max_drawdown_pct": 0,
      "trading_days": 22
     }
+   },
+   "to_overrides": {
+    "222836": "2026-12-03",
+    "295906": "2026-12-02",
+    "298761": "2026-12-03",
+    "309613": "2026-12-03",
+    "332232": "2026-12-03",
+    "412414": "2026-12-03",
+    "436054": "2026-12-03",
+    "468908": "2026-12-03",
+    "474819": "2026-12-03",
+    "474843": "2026-12-03",
+    "522767": "2026-12-03",
+    "526827": "2026-12-03",
+    "540285": "2026-12-03",
+    "678325": "2026-12-03",
+    "040177": "2026-12-03",
+    "010431": "2026-12-03"
    }
+  },
+  {
+   "id": "5a18",
+   "from": "2021-12-20",
+   "to": "2026-12-18",
+   "risk_free_pct": 12.97,
+   "expect": {
+    "040177": {
+     "cum_return_pct": 88.47,
+     "annualized_return_pct": 13.57,
+     "volatility_annual_pct": 5.81,
+     "max_drawdown_pct": 5.81,
+     "trading_days": 1256
+    },
+    "262773": {
+     "cum_return_pct": 70.61,
+     "annualized_return_pct": 11.32,
+     "volatility_annual_pct": 5.41,
+     "max_drawdown_pct": 11.21,
+     "trading_days": 1256
+    },
+    "320153": {
+     "cum_return_pct": 67.36,
+     "annualized_return_pct": 10.89,
+     "volatility_annual_pct": 6.45,
+     "max_drawdown_pct": 12.64,
+     "trading_days": 1256
+    },
+    "420212": {
+     "cum_return_pct": 74.85,
+     "annualized_return_pct": 11.87,
+     "volatility_annual_pct": 3.18,
+     "max_drawdown_pct": 3.67,
+     "trading_days": 1256
+    },
+    "468908": {
+     "cum_return_pct": 75.64,
+     "annualized_return_pct": 11.97,
+     "volatility_annual_pct": 5.85,
+     "max_drawdown_pct": 7.85,
+     "trading_days": 1256
+    },
+    "522767": {
+     "cum_return_pct": 74.78,
+     "annualized_return_pct": 11.86,
+     "volatility_annual_pct": 10.45,
+     "max_drawdown_pct": 16.94,
+     "trading_days": 1256
+    },
+    "391247": {
+     "cum_return_pct": 85.33,
+     "annualized_return_pct": 13.19,
+     "volatility_annual_pct": 5,
+     "max_drawdown_pct": 6.57,
+     "trading_days": 1256
+    },
+    "541419": {
+     "cum_return_pct": 102.38,
+     "annualized_return_pct": 15.21,
+     "volatility_annual_pct": 3.55,
+     "max_drawdown_pct": 2.41,
+     "trading_days": 1256
+    },
+    "464325": {
+     "cum_return_pct": 66.67,
+     "annualized_return_pct": 10.8,
+     "volatility_annual_pct": 3.95,
+     "max_drawdown_pct": 4.33,
+     "trading_days": 1256
+    },
+    "010431": {
+     "cum_return_pct": 37.45,
+     "annualized_return_pct": 6.59,
+     "volatility_annual_pct": 21.67,
+     "max_drawdown_pct": 28.87,
+     "trading_days": 1256
+    },
+    "267163": {
+     "cum_return_pct": 0.44,
+     "annualized_return_pct": 0.09,
+     "volatility_annual_pct": 47.75,
+     "max_drawdown_pct": 59.08,
+     "trading_days": 1256
+    },
+    "309613": {
+     "cum_return_pct": 13.76,
+     "annualized_return_pct": 2.62,
+     "volatility_annual_pct": 23.11,
+     "max_drawdown_pct": 30.01,
+     "trading_days": 1256
+    },
+    "206881": {
+     "cum_return_pct": 16.7,
+     "annualized_return_pct": 3.15,
+     "volatility_annual_pct": 22.75,
+     "max_drawdown_pct": 28.33,
+     "trading_days": 1256
+    },
+    "429198": {
+     "cum_return_pct": 2.85,
+     "annualized_return_pct": 0.57,
+     "volatility_annual_pct": 25.24,
+     "max_drawdown_pct": 32.98,
+     "trading_days": 1256
+    },
+    "395511": {
+     "cum_return_pct": -18.5,
+     "annualized_return_pct": -4.02,
+     "volatility_annual_pct": 35.3,
+     "max_drawdown_pct": 49.34,
+     "trading_days": 1256
+    },
+    "296430": {
+     "cum_return_pct": 87.53,
+     "annualized_return_pct": 13.46,
+     "volatility_annual_pct": 0.57,
+     "max_drawdown_pct": 1.44,
+     "trading_days": 1256
+    },
+    "391573": {
+     "cum_return_pct": 91.14,
+     "annualized_return_pct": 13.89,
+     "volatility_annual_pct": 0.51,
+     "max_drawdown_pct": 0.46,
+     "trading_days": 1256
+    },
+    "474843": {
+     "cum_return_pct": 86.2,
+     "annualized_return_pct": 13.3,
+     "volatility_annual_pct": 0.54,
+     "max_drawdown_pct": 0.68,
+     "trading_days": 1256
+    },
+    "332232": {
+     "cum_return_pct": 86.91,
+     "annualized_return_pct": 13.38,
+     "volatility_annual_pct": 1.24,
+     "max_drawdown_pct": 2.84,
+     "trading_days": 1256
+    },
+    "323683": {
+     "cum_return_pct": 79.94,
+     "annualized_return_pct": 12.52,
+     "volatility_annual_pct": 3.47,
+     "max_drawdown_pct": 4.26,
+     "trading_days": 1256
+    },
+    "416711": {
+     "cum_return_pct": 81.43,
+     "annualized_return_pct": 12.71,
+     "volatility_annual_pct": 13.87,
+     "max_drawdown_pct": 17.54,
+     "trading_days": 1256
+    },
+    "307998": {
+     "cum_return_pct": 64.68,
+     "annualized_return_pct": 10.54,
+     "volatility_annual_pct": 1.55,
+     "max_drawdown_pct": 1.21,
+     "trading_days": 1256
+    },
+    "523593": {
+     "cum_return_pct": 37.95,
+     "annualized_return_pct": 6.67,
+     "volatility_annual_pct": 5.12,
+     "max_drawdown_pct": 7.13,
+     "trading_days": 1256
+    },
+    "453595": {
+     "cum_return_pct": 63.11,
+     "annualized_return_pct": 10.32,
+     "volatility_annual_pct": 4.83,
+     "max_drawdown_pct": 4.92,
+     "trading_days": 1256
+    },
+    "IBOV": {
+     "cum_return_pct": 57.34,
+     "annualized_return_pct": 9.59,
+     "volatility_annual_pct": 18.69,
+     "max_drawdown_pct": 22.26,
+     "trading_days": 1248
+    },
+    "441465": {
+     "cum_return_pct": 58.6,
+     "annualized_return_pct": 9.7,
+     "volatility_annual_pct": 6.44,
+     "max_drawdown_pct": 8.37,
+     "trading_days": 1256
+    },
+    "412414": {
+     "cum_return_pct": 78.03,
+     "annualized_return_pct": 12.28,
+     "volatility_annual_pct": 6.2,
+     "max_drawdown_pct": 9.64,
+     "trading_days": 1256
+    },
+    "271020": {
+     "cum_return_pct": 51.77,
+     "annualized_return_pct": 8.74,
+     "volatility_annual_pct": 7.58,
+     "max_drawdown_pct": 12.23,
+     "trading_days": 1256
+    },
+    "459356": {
+     "cum_return_pct": 99.16,
+     "annualized_return_pct": 14.84,
+     "volatility_annual_pct": 10.38,
+     "max_drawdown_pct": 12.08,
+     "trading_days": 1256
+    },
+    "540285": {
+     "cum_return_pct": 74.25,
+     "annualized_return_pct": 11.8,
+     "volatility_annual_pct": 7.37,
+     "max_drawdown_pct": 9.96,
+     "trading_days": 1256
+    },
+    "191663": {
+     "cum_return_pct": 75.5,
+     "annualized_return_pct": 11.96,
+     "volatility_annual_pct": 2.27,
+     "max_drawdown_pct": 3.06,
+     "trading_days": 1256
+    },
+    "119369": {
+     "cum_return_pct": 67.19,
+     "annualized_return_pct": 10.87,
+     "volatility_annual_pct": 5.19,
+     "max_drawdown_pct": 4.48,
+     "trading_days": 1256
+    },
+    "330191": {
+     "cum_return_pct": 68.91,
+     "annualized_return_pct": 11.1,
+     "volatility_annual_pct": 4.82,
+     "max_drawdown_pct": 5.54,
+     "trading_days": 1256
+    },
+    "295906": {
+     "cum_return_pct": 76.49,
+     "annualized_return_pct": 12.08,
+     "volatility_annual_pct": 5.24,
+     "max_drawdown_pct": 4.42,
+     "trading_days": 1256
+    },
+    "598852": {
+     "cum_return_pct": -28.44,
+     "annualized_return_pct": -6.5,
+     "volatility_annual_pct": 27.72,
+     "max_drawdown_pct": 56.2,
+     "trading_days": 1256
+    },
+    "526827": {
+     "cum_return_pct": 59.57,
+     "annualized_return_pct": 9.84,
+     "volatility_annual_pct": 3.61,
+     "max_drawdown_pct": 4.44,
+     "trading_days": 1256
+    },
+    "160253": {
+     "cum_return_pct": 12.45,
+     "annualized_return_pct": 2.38,
+     "volatility_annual_pct": 24.18,
+     "max_drawdown_pct": 27.89,
+     "trading_days": 1256
+    },
+    "287989": {
+     "cum_return_pct": 52.03,
+     "annualized_return_pct": 8.78,
+     "volatility_annual_pct": 20.2,
+     "max_drawdown_pct": 26.22,
+     "trading_days": 1256
+    },
+    "479772": {
+     "cum_return_pct": -16.35,
+     "annualized_return_pct": -3.52,
+     "volatility_annual_pct": 24.88,
+     "max_drawdown_pct": 42.49,
+     "trading_days": 1256
+    },
+    "265519": {
+     "cum_return_pct": 78.5,
+     "annualized_return_pct": 12.34,
+     "volatility_annual_pct": 14.11,
+     "max_drawdown_pct": 15.64,
+     "trading_days": 1256
+    },
+    "219436": {
+     "cum_return_pct": 9.14,
+     "annualized_return_pct": 1.77,
+     "volatility_annual_pct": 23,
+     "max_drawdown_pct": 27.89,
+     "trading_days": 1256
+    },
+    "572934": {
+     "cum_return_pct": 37.79,
+     "annualized_return_pct": 6.65,
+     "volatility_annual_pct": 18.09,
+     "max_drawdown_pct": 26.76,
+     "trading_days": 1256
+    },
+    "497290": {
+     "cum_return_pct": 32.04,
+     "annualized_return_pct": 5.74,
+     "volatility_annual_pct": 29.48,
+     "max_drawdown_pct": 38.74,
+     "trading_days": 1256
+    },
+    "522775": {
+     "cum_return_pct": 118.05,
+     "annualized_return_pct": 16.94,
+     "volatility_annual_pct": 21.58,
+     "max_drawdown_pct": 28.51,
+     "trading_days": 1256
+    },
+    "298761": {
+     "cum_return_pct": 68.08,
+     "annualized_return_pct": 10.99,
+     "volatility_annual_pct": 18.99,
+     "max_drawdown_pct": 25.54,
+     "trading_days": 1256
+    },
+    "131431": {
+     "cum_return_pct": 81.92,
+     "annualized_return_pct": 12.77,
+     "volatility_annual_pct": 21.28,
+     "max_drawdown_pct": 23.69,
+     "trading_days": 1256
+    },
+    "567876": {
+     "cum_return_pct": 3.61,
+     "annualized_return_pct": 0.72,
+     "volatility_annual_pct": 26.57,
+     "max_drawdown_pct": 35.41,
+     "trading_days": 1256
+    },
+    "585858": {
+     "cum_return_pct": 37.77,
+     "annualized_return_pct": 6.65,
+     "volatility_annual_pct": 20.78,
+     "max_drawdown_pct": 25.03,
+     "trading_days": 1256
+    },
+    "145327": {
+     "cum_return_pct": 23.07,
+     "annualized_return_pct": 4.26,
+     "volatility_annual_pct": 23.58,
+     "max_drawdown_pct": 35.35,
+     "trading_days": 1256
+    },
+    "CDI": {
+     "cum_return_pct": 83.48,
+     "annualized_return_pct": 12.96,
+     "volatility_annual_pct": 0.09,
+     "max_drawdown_pct": 0,
+     "trading_days": 1256
+    },
+    "550353": {
+     "cum_return_pct": 6.68,
+     "annualized_return_pct": 1.31,
+     "volatility_annual_pct": 22.29,
+     "max_drawdown_pct": 29.45,
+     "trading_days": 1256
+    },
+    "456497": {
+     "cum_return_pct": 86.5,
+     "annualized_return_pct": 13.33,
+     "volatility_annual_pct": 0.42,
+     "max_drawdown_pct": 0.38,
+     "trading_days": 1256
+    },
+    "381934": {
+     "cum_return_pct": 52.5,
+     "annualized_return_pct": 8.84,
+     "volatility_annual_pct": 2,
+     "max_drawdown_pct": 5.47,
+     "trading_days": 1256
+    },
+    "109215": {
+     "cum_return_pct": 89.09,
+     "annualized_return_pct": 13.65,
+     "volatility_annual_pct": 0.21,
+     "max_drawdown_pct": 0.08,
+     "trading_days": 1256
+    },
+    "509884": {
+     "cum_return_pct": 87.4,
+     "annualized_return_pct": 13.44,
+     "volatility_annual_pct": 0.4,
+     "max_drawdown_pct": 0.31,
+     "trading_days": 1256
+    },
+    "436054": {
+     "cum_return_pct": 73.48,
+     "annualized_return_pct": 11.7,
+     "volatility_annual_pct": 3.77,
+     "max_drawdown_pct": 4.82,
+     "trading_days": 1256
+    },
+    "293075": {
+     "cum_return_pct": 89.81,
+     "annualized_return_pct": 13.73,
+     "volatility_annual_pct": 0.54,
+     "max_drawdown_pct": 1.27,
+     "trading_days": 1256
+    },
+    "474819": {
+     "cum_return_pct": 84.99,
+     "annualized_return_pct": 13.15,
+     "volatility_annual_pct": 0.37,
+     "max_drawdown_pct": 0.41,
+     "trading_days": 1256
+    },
+    "222836": {
+     "cum_return_pct": 82.29,
+     "annualized_return_pct": 12.81,
+     "volatility_annual_pct": 0.86,
+     "max_drawdown_pct": 0.93,
+     "trading_days": 1256
+    },
+    "258067": {
+     "cum_return_pct": 89.74,
+     "annualized_return_pct": 13.72,
+     "volatility_annual_pct": 0.41,
+     "max_drawdown_pct": 0.99,
+     "trading_days": 1256
+    },
+    "502359": {
+     "cum_return_pct": 91.03,
+     "annualized_return_pct": 13.88,
+     "volatility_annual_pct": 0.15,
+     "max_drawdown_pct": 0,
+     "trading_days": 1256
+    },
+    "530050": {
+     "cum_return_pct": 51.76,
+     "annualized_return_pct": 8.74,
+     "volatility_annual_pct": 4.59,
+     "max_drawdown_pct": 6.04,
+     "trading_days": 1256
+    },
+    "531553": {
+     "cum_return_pct": 89.59,
+     "annualized_return_pct": 13.71,
+     "volatility_annual_pct": 0.27,
+     "max_drawdown_pct": 0.22,
+     "trading_days": 1256
+    },
+    "678325": {
+     "cum_return_pct": 103.7,
+     "annualized_return_pct": 18.95,
+     "volatility_annual_pct": 11.15,
+     "max_drawdown_pct": 12.7,
+     "trading_days": 1034
+    }
+   },
+   "from_overrides": {
+    "678325": "2022-11-07"
+   }
+  },
+  {
+   "id": "12m18",
+   "from": "2025-12-18",
+   "to": "2026-12-18",
+   "risk_free_pct": 14.27,
+   "expect": {
+    "040177": {
+     "cum_return_pct": 9.35,
+     "annualized_return_pct": 9.47,
+     "volatility_annual_pct": 7.24,
+     "max_drawdown_pct": 5.81,
+     "trading_days": 250
+    },
+    "262773": {
+     "cum_return_pct": 10.28,
+     "annualized_return_pct": 10.41,
+     "volatility_annual_pct": 4.66,
+     "max_drawdown_pct": 5.93,
+     "trading_days": 250
+    },
+    "320153": {
+     "cum_return_pct": 12.96,
+     "annualized_return_pct": 13.13,
+     "volatility_annual_pct": 9.77,
+     "max_drawdown_pct": 12.64,
+     "trading_days": 250
+    },
+    "420212": {
+     "cum_return_pct": 10.03,
+     "annualized_return_pct": 10.16,
+     "volatility_annual_pct": 5.11,
+     "max_drawdown_pct": 3.67,
+     "trading_days": 250
+    },
+    "468908": {
+     "cum_return_pct": 8.78,
+     "annualized_return_pct": 8.89,
+     "volatility_annual_pct": 9.03,
+     "max_drawdown_pct": 7.85,
+     "trading_days": 250
+    },
+    "522767": {
+     "cum_return_pct": -0.69,
+     "annualized_return_pct": -0.7,
+     "volatility_annual_pct": 17.1,
+     "max_drawdown_pct": 16.94,
+     "trading_days": 250
+    },
+    "391247": {
+     "cum_return_pct": 9.05,
+     "annualized_return_pct": 9.16,
+     "volatility_annual_pct": 7.18,
+     "max_drawdown_pct": 6.57,
+     "trading_days": 250
+    },
+    "541419": {
+     "cum_return_pct": 15.95,
+     "annualized_return_pct": 16.15,
+     "volatility_annual_pct": 3.91,
+     "max_drawdown_pct": 2.41,
+     "trading_days": 250
+    },
+    "464325": {
+     "cum_return_pct": 6.62,
+     "annualized_return_pct": 6.71,
+     "volatility_annual_pct": 6.31,
+     "max_drawdown_pct": 4.33,
+     "trading_days": 250
+    },
+    "010431": {
+     "cum_return_pct": 8.24,
+     "annualized_return_pct": 8.34,
+     "volatility_annual_pct": 27.11,
+     "max_drawdown_pct": 20.32,
+     "trading_days": 250
+    },
+    "267163": {
+     "cum_return_pct": -19.74,
+     "annualized_return_pct": -19.95,
+     "volatility_annual_pct": 69.32,
+     "max_drawdown_pct": 54.5,
+     "trading_days": 250
+    },
+    "309613": {
+     "cum_return_pct": -2.06,
+     "annualized_return_pct": -2.09,
+     "volatility_annual_pct": 33.08,
+     "max_drawdown_pct": 30.01,
+     "trading_days": 250
+    },
+    "206881": {
+     "cum_return_pct": -9.62,
+     "annualized_return_pct": -9.73,
+     "volatility_annual_pct": 31.49,
+     "max_drawdown_pct": 28.33,
+     "trading_days": 250
+    },
+    "429198": {
+     "cum_return_pct": -17.98,
+     "annualized_return_pct": -18.18,
+     "volatility_annual_pct": 37.57,
+     "max_drawdown_pct": 32.98,
+     "trading_days": 250
+    },
+    "395511": {
+     "cum_return_pct": -18.05,
+     "annualized_return_pct": -18.24,
+     "volatility_annual_pct": 57.97,
+     "max_drawdown_pct": 49.34,
+     "trading_days": 250
+    },
+    "296430": {
+     "cum_return_pct": 13.95,
+     "annualized_return_pct": 14.12,
+     "volatility_annual_pct": 0.27,
+     "max_drawdown_pct": 0.01,
+     "trading_days": 250
+    },
+    "391573": {
+     "cum_return_pct": 14.89,
+     "annualized_return_pct": 15.09,
+     "volatility_annual_pct": 0.61,
+     "max_drawdown_pct": 0.09,
+     "trading_days": 250
+    },
+    "474843": {
+     "cum_return_pct": 13.23,
+     "annualized_return_pct": 13.4,
+     "volatility_annual_pct": 0.51,
+     "max_drawdown_pct": 0.27,
+     "trading_days": 250
+    },
+    "332232": {
+     "cum_return_pct": 13.25,
+     "annualized_return_pct": 13.42,
+     "volatility_annual_pct": 1.4,
+     "max_drawdown_pct": 0.7,
+     "trading_days": 250
+    },
+    "323683": {
+     "cum_return_pct": 12.32,
+     "annualized_return_pct": 12.47,
+     "volatility_annual_pct": 3.16,
+     "max_drawdown_pct": 2.46,
+     "trading_days": 250
+    },
+    "416711": {
+     "cum_return_pct": 26.64,
+     "annualized_return_pct": 27,
+     "volatility_annual_pct": 26.8,
+     "max_drawdown_pct": 17.54,
+     "trading_days": 250
+    },
+    "307998": {
+     "cum_return_pct": 10.56,
+     "annualized_return_pct": 10.7,
+     "volatility_annual_pct": 1.99,
+     "max_drawdown_pct": 1.21,
+     "trading_days": 250
+    },
+    "523593": {
+     "cum_return_pct": 0.76,
+     "annualized_return_pct": 0.77,
+     "volatility_annual_pct": 7.21,
+     "max_drawdown_pct": 7.13,
+     "trading_days": 250
+    },
+    "453595": {
+     "cum_return_pct": 10.06,
+     "annualized_return_pct": 10.18,
+     "volatility_annual_pct": 5.63,
+     "max_drawdown_pct": 4.92,
+     "trading_days": 250
+    },
+    "IBOV": {
+     "cum_return_pct": 4.61,
+     "annualized_return_pct": 4.7,
+     "volatility_annual_pct": 24.87,
+     "max_drawdown_pct": 22.26,
+     "trading_days": 248
+    },
+    "441465": {
+     "cum_return_pct": 17.96,
+     "annualized_return_pct": 18.19,
+     "volatility_annual_pct": 7.64,
+     "max_drawdown_pct": 4.47,
+     "trading_days": 250
+    },
+    "412414": {
+     "cum_return_pct": 6.11,
+     "annualized_return_pct": 6.18,
+     "volatility_annual_pct": 10.18,
+     "max_drawdown_pct": 9.64,
+     "trading_days": 250
+    },
+    "271020": {
+     "cum_return_pct": 16.25,
+     "annualized_return_pct": 16.46,
+     "volatility_annual_pct": 9.5,
+     "max_drawdown_pct": 6.44,
+     "trading_days": 250
+    },
+    "459356": {
+     "cum_return_pct": 5.86,
+     "annualized_return_pct": 5.93,
+     "volatility_annual_pct": 16.43,
+     "max_drawdown_pct": 12.08,
+     "trading_days": 250
+    },
+    "540285": {
+     "cum_return_pct": 24.12,
+     "annualized_return_pct": 24.44,
+     "volatility_annual_pct": 9.5,
+     "max_drawdown_pct": 4.67,
+     "trading_days": 250
+    },
+    "191663": {
+     "cum_return_pct": 10.37,
+     "annualized_return_pct": 10.51,
+     "volatility_annual_pct": 3.6,
+     "max_drawdown_pct": 3.06,
+     "trading_days": 250
+    },
+    "119369": {
+     "cum_return_pct": 9.78,
+     "annualized_return_pct": 9.9,
+     "volatility_annual_pct": 7.09,
+     "max_drawdown_pct": 4.48,
+     "trading_days": 250
+    },
+    "330191": {
+     "cum_return_pct": 11.22,
+     "annualized_return_pct": 11.36,
+     "volatility_annual_pct": 6.46,
+     "max_drawdown_pct": 5.54,
+     "trading_days": 250
+    },
+    "295906": {
+     "cum_return_pct": 9.96,
+     "annualized_return_pct": 10.09,
+     "volatility_annual_pct": 5.45,
+     "max_drawdown_pct": 4.22,
+     "trading_days": 250
+    },
+    "598852": {
+     "cum_return_pct": -47.18,
+     "annualized_return_pct": -47.59,
+     "volatility_annual_pct": 43.63,
+     "max_drawdown_pct": 51.74,
+     "trading_days": 250
+    },
+    "526827": {
+     "cum_return_pct": 5.89,
+     "annualized_return_pct": 5.97,
+     "volatility_annual_pct": 4.65,
+     "max_drawdown_pct": 4.44,
+     "trading_days": 250
+    },
+    "160253": {
+     "cum_return_pct": -2.94,
+     "annualized_return_pct": -2.97,
+     "volatility_annual_pct": 40.86,
+     "max_drawdown_pct": 27.89,
+     "trading_days": 250
+    },
+    "287989": {
+     "cum_return_pct": 6.87,
+     "annualized_return_pct": 6.95,
+     "volatility_annual_pct": 30.19,
+     "max_drawdown_pct": 26.22,
+     "trading_days": 250
+    },
+    "479772": {
+     "cum_return_pct": -4.74,
+     "annualized_return_pct": -4.8,
+     "volatility_annual_pct": 32.95,
+     "max_drawdown_pct": 31.32,
+     "trading_days": 250
+    },
+    "265519": {
+     "cum_return_pct": 12.16,
+     "annualized_return_pct": 12.32,
+     "volatility_annual_pct": 18.34,
+     "max_drawdown_pct": 15.64,
+     "trading_days": 250
+    },
+    "219436": {
+     "cum_return_pct": -3.1,
+     "annualized_return_pct": -3.14,
+     "volatility_annual_pct": 31.48,
+     "max_drawdown_pct": 27.89,
+     "trading_days": 250
+    },
+    "572934": {
+     "cum_return_pct": -6.72,
+     "annualized_return_pct": -6.8,
+     "volatility_annual_pct": 28.97,
+     "max_drawdown_pct": 26.76,
+     "trading_days": 250
+    },
+    "497290": {
+     "cum_return_pct": 14.05,
+     "annualized_return_pct": 14.23,
+     "volatility_annual_pct": 45.01,
+     "max_drawdown_pct": 38.74,
+     "trading_days": 250
+    },
+    "522775": {
+     "cum_return_pct": -9.31,
+     "annualized_return_pct": -9.41,
+     "volatility_annual_pct": 32.26,
+     "max_drawdown_pct": 28.51,
+     "trading_days": 250
+    },
+    "298761": {
+     "cum_return_pct": -8.38,
+     "annualized_return_pct": -8.48,
+     "volatility_annual_pct": 28.27,
+     "max_drawdown_pct": 25.54,
+     "trading_days": 250
+    },
+    "131431": {
+     "cum_return_pct": 8.05,
+     "annualized_return_pct": 8.15,
+     "volatility_annual_pct": 25.81,
+     "max_drawdown_pct": 23.69,
+     "trading_days": 250
+    },
+    "567876": {
+     "cum_return_pct": -8.66,
+     "annualized_return_pct": -8.76,
+     "volatility_annual_pct": 38.5,
+     "max_drawdown_pct": 35.41,
+     "trading_days": 250
+    },
+    "585858": {
+     "cum_return_pct": 1.32,
+     "annualized_return_pct": 1.34,
+     "volatility_annual_pct": 28.58,
+     "max_drawdown_pct": 24.82,
+     "trading_days": 250
+    },
+    "145327": {
+     "cum_return_pct": -12.44,
+     "annualized_return_pct": -12.58,
+     "volatility_annual_pct": 41.16,
+     "max_drawdown_pct": 35.35,
+     "trading_days": 250
+    },
+    "CDI": {
+     "cum_return_pct": 14.08,
+     "annualized_return_pct": 14.26,
+     "volatility_annual_pct": 0.03,
+     "max_drawdown_pct": 0,
+     "trading_days": 250
+    },
+    "550353": {
+     "cum_return_pct": -3.78,
+     "annualized_return_pct": -3.82,
+     "volatility_annual_pct": 25.87,
+     "max_drawdown_pct": 21.07,
+     "trading_days": 250
+    },
+    "456497": {
+     "cum_return_pct": 13.46,
+     "annualized_return_pct": 13.63,
+     "volatility_annual_pct": 0.44,
+     "max_drawdown_pct": 0.12,
+     "trading_days": 250
+    },
+    "381934": {
+     "cum_return_pct": -1.47,
+     "annualized_return_pct": -1.49,
+     "volatility_annual_pct": 3.88,
+     "max_drawdown_pct": 5.47,
+     "trading_days": 250
+    },
+    "109215": {
+     "cum_return_pct": 14.04,
+     "annualized_return_pct": 14.22,
+     "volatility_annual_pct": 0.12,
+     "max_drawdown_pct": 0,
+     "trading_days": 250
+    },
+    "509884": {
+     "cum_return_pct": 12.58,
+     "annualized_return_pct": 12.74,
+     "volatility_annual_pct": 0.56,
+     "max_drawdown_pct": 0.31,
+     "trading_days": 250
+    },
+    "436054": {
+     "cum_return_pct": 5.67,
+     "annualized_return_pct": 5.74,
+     "volatility_annual_pct": 5.59,
+     "max_drawdown_pct": 4.82,
+     "trading_days": 250
+    },
+    "293075": {
+     "cum_return_pct": 13.74,
+     "annualized_return_pct": 13.92,
+     "volatility_annual_pct": 0.33,
+     "max_drawdown_pct": 0.04,
+     "trading_days": 250
+    },
+    "474819": {
+     "cum_return_pct": 13.58,
+     "annualized_return_pct": 13.75,
+     "volatility_annual_pct": 0.31,
+     "max_drawdown_pct": 0.09,
+     "trading_days": 250
+    },
+    "222836": {
+     "cum_return_pct": 11.19,
+     "annualized_return_pct": 11.33,
+     "volatility_annual_pct": 1.37,
+     "max_drawdown_pct": 0.93,
+     "trading_days": 250
+    },
+    "258067": {
+     "cum_return_pct": 14.26,
+     "annualized_return_pct": 14.44,
+     "volatility_annual_pct": 0.17,
+     "max_drawdown_pct": 0.04,
+     "trading_days": 250
+    },
+    "502359": {
+     "cum_return_pct": 14.45,
+     "annualized_return_pct": 14.64,
+     "volatility_annual_pct": 0.14,
+     "max_drawdown_pct": 0,
+     "trading_days": 250
+    },
+    "530050": {
+     "cum_return_pct": 7.99,
+     "annualized_return_pct": 8.09,
+     "volatility_annual_pct": 5.45,
+     "max_drawdown_pct": 3.66,
+     "trading_days": 250
+    },
+    "531553": {
+     "cum_return_pct": 14.83,
+     "annualized_return_pct": 15.02,
+     "volatility_annual_pct": 0.25,
+     "max_drawdown_pct": 0,
+     "trading_days": 250
+    },
+    "678325": {
+     "cum_return_pct": 16.2,
+     "annualized_return_pct": 16.41,
+     "volatility_annual_pct": 15.92,
+     "max_drawdown_pct": 12.7,
+     "trading_days": 250
+    }
+   },
+   "from_overrides": {}
   }
  ]
 }
