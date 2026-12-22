@@ -727,18 +727,6 @@
     flex: none;
   }
 
-  .head-left {
-    display: flex;
-    align-items: center;
-    gap: 8px 14px;
-    flex-wrap: wrap;
-  }
-
-  .segmented.sm button {
-    font-size: 12.5px;
-    padding: 4px 10px;
-  }
-
   .dot-label {
     font-size: 11.5px;
     font-weight: 500;
@@ -984,6 +972,24 @@
     .wrap {
       padding: 20px 14px 44px;
     }
+    /* Sem a gestora e com o nome fixo, os números cabem na primeira tela. */
+    .name-cell .mg {
+      display: none;
+    }
+    table {
+      min-width: 0;
+    }
+    thead th:first-child,
+    tbody td:first-child {
+      position: sticky;
+      left: 0;
+      padding-left: 18px;
+      background: var(--surface);
+      z-index: 1;
+    }
+    .table-scroll {
+      padding-left: 0;
+    }
   }
 </style>
 
@@ -1064,19 +1070,58 @@
 
   <section class="card">
     <div class="card-head">
-      <div class="head-left">
-        <h2>Métricas do período</h2>
-        <div class="segmented sm" id="metric-groups" role="group" aria-label="Conjunto de métricas"></div>
-      </div>
-      <p id="table-sub">—</p>
+      <h2>Retorno</h2>
+      <p id="sub-retorno">—</p>
     </div>
     <div class="table-scroll">
-      <table id="metrics">
+      <table id="tbl-retorno">
         <thead></thead>
         <tbody></tbody>
       </table>
     </div>
-    <div class="empty" id="table-empty" hidden>Selecione ao menos um fundo ou benchmark.</div>
+    <div class="empty" id="empty-retorno" hidden>Selecione ao menos um fundo ou benchmark.</div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Posição na categoria ANBIMA</h2>
+      <p id="sub-categoria">—</p>
+    </div>
+    <div class="table-scroll">
+      <table id="tbl-categoria">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty-categoria" hidden>Selecione ao menos um fundo.</div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Risco</h2>
+      <p id="sub-risco">—</p>
+    </div>
+    <div class="table-scroll">
+      <table id="tbl-risco">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty-risco" hidden>Selecione ao menos um fundo ou benchmark.</div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Consistência</h2>
+      <p id="sub-consistencia">—</p>
+    </div>
+    <div class="table-scroll">
+      <table id="tbl-consistencia">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty-consistencia" hidden>Selecione ao menos um fundo ou benchmark.</div>
   </section>
 
   <section class="card">
@@ -1097,15 +1142,16 @@
       </div>
       <div>
         <h4>Sharpe, Sortino e Calmar</h4>
-        Os três dividem o retorno acima do CDI por uma medida de risco: Sharpe pela volatilidade
-        cheia, Sortino só pela oscilação <em>abaixo</em> do CDI, Calmar pelo drawdown máximo. Calmar
-        fica vazio quando a queda máxima é menor que 0,5% — a razão explodiria sem significar nada.
+        Sharpe e Sortino dividem o retorno acima do CDI por uma medida de risco: a volatilidade
+        cheia no primeiro, só a oscilação <em>abaixo</em> do CDI no segundo. Calmar divide o CAGR
+        inteiro, sem descontar o CDI, pelo drawdown máximo, e fica vazio quando a queda máxima é menor que 0,5% — a razão explodiria sem significar nada.
       </div>
       <div>
         <h4>Contra o Ibovespa</h4>
         Beta e tracking error vêm de retornos diários; a correlação, de retornos mensais. São as
         convenções que reproduzem os números do <code>funds_indicators</code>, e há teste no
-        repositório que quebra se elas mudarem. Alfa é o de Jensen, anualizado.
+        repositório que quebra se elas mudarem. Alfa é o de Jensen, anualizado. Em 30 dias
+        ficam vazias: são pregões de menos para estimar.
       </div>
       <div>
         <h4>Captura de alta e de baixa</h4>
@@ -1117,13 +1163,13 @@
         <h4>Drawdown e cauda</h4>
         Máx DD é a maior queda de pico a vale na janela; DD atual é a distância até o topo hoje; sub
         água é a maior sequência de pregões abaixo do topo anterior. VaR 95% é a perda diária
-        superada em apenas 5% dos pregões.
+        superada em apenas 5% dos pregões; CVaR é a perda média nesses piores dias.
       </div>
       <div>
         <h4>Posição na categoria</h4>
-        Percentil do fundo na classe ANBIMA, pelas métricas da própria Economatica: 30 dias lê o
-        retorno de 1 mês, YTD lê YTD, 12 meses lê 12 meses. Em 5 anos fica vazio, porque a base não
-        expõe esse recorte. O universo é de 3,3 mil a 10,5 mil fundos conforme a classe.
+        "Top 6%" quer dizer que só 6% dos fundos da classe ANBIMA foram iguais ou melhores. As
+        janelas são as que a Economatica publica (1 mês, YTD, 12 meses e Sharpe de 1 ano), então
+        este bloco não muda com o seletor de período. As classes têm de 3,3 mil a 10,5 mil fundos.
       </div>
       <div>
         <h4>Séries</h4>
@@ -1183,13 +1229,12 @@
 
     var state = {
       period: '12m',
-      group: 'retorno',
       funds: [],
       /* fund_id -> slot de cor. O slot é fixo enquanto o fundo estiver na
          seleção: tirar um fundo não pode repintar os que ficaram. */
       slots: {},
       benches: { IBOV: true, CDI: true },
-      sort: { key: 'ret', dir: -1 }
+      sorts: {}
     };
 
     function addFund(id) {
@@ -1496,20 +1541,26 @@
 
     /* ---------------- posição na categoria ---------------- */
 
-    /* A janela do artefato e a métrica do ranking têm de falar do mesmo
-       período: 30 dias lê o retorno de 1 mês, YTD lê YTD, 12 meses lê 12 meses.
-       Em 5 anos não há ranking — a Economatica não expõe filtro de 60 meses,
-       então a coluna fica vazia em vez de mostrar um número de outra janela. */
-    var PEER_BY_PERIOD = { '30d': 'ret_1m', ytd: 'ret_ytd', '12m': 'ret_12m' };
-
-    function peerFor(id, period) {
+    /* O ranking tem janelas próprias, as que a Economatica publica, e por isso
+       não acompanha o seletor de período. */
+    function peerFor(id, key) {
       var a = DATA.assets[id];
-      var key = PEER_BY_PERIOD[period];
-      if (!a || !a.top || !key) return null;
+      if (!a || !a.top) return null;
       var top = a.top[key];
       if (top === undefined || top === null) return null;
       var n = DATA.peerTotals && DATA.peerTotals[a.cls] ? DATA.peerTotals[a.cls][key] : null;
-      return { cls: a.cls, top: top * 100, n: n, quartile: Math.min(4, Math.floor(top * 4) + 1) };
+      return { cls: a.cls, top: top * 100, n: n, quartile: Math.max(1, Math.min(4, Math.ceil(top * 4))) };
+    }
+
+    function peerSubtitle(rows) {
+      var ds = rows
+        .map(function (r) { return DATA.assets[r.id].off && DATA.assets[r.id].off.asof; })
+        .filter(Boolean)
+        .sort();
+      if (!ds.length) return 'Janelas fixas da Economatica';
+      var a = fmtDate(ds[0]);
+      var b = fmtDate(ds[ds.length - 1]);
+      return 'Janelas fixas da Economatica · métricas de ' + (a === b ? a : a + ' a ' + b);
     }
 
     /* ---------------- selection model ---------------- */
@@ -1551,7 +1602,6 @@
           name: DATA.assets[id].name,
           meta: DATA.assets[id].manager || '',
           since: s.d[0] > winStart ? CAL[s.d[0]] : null,
-          peer: peerFor(id, period),
           color: colorOf(id),
           dash: '',
           s: s,
@@ -2147,14 +2197,9 @@
 
     /* ---------------- tabela ---------------- */
 
-    /* Vinte colunas não cabem numa tela, e empilhar tudo vira planilha. A
-       tabela troca de conjunto: cada grupo responde uma pergunta diferente
-       sobre o mesmo período. */
-    var GROUPS = [
-      { id: 'retorno', label: 'Retorno' },
-      { id: 'risco', label: 'Risco' },
-      { id: 'consistencia', label: 'Consistência' }
-    ];
+    /* Vinte colunas não cabem numa tabela só. Cada bloco tem a sua, todas
+       abertas: atrás de abas, ninguém descobre que os outros existem. */
+    var GROUPS = ['retorno', 'categoria', 'risco', 'consistencia'];
 
     function col(key, label, get, fmt, opts) {
       var c = { key: key, label: label, get: get, fmt: fmt, num: true };
@@ -2169,27 +2214,34 @@
     var bySign = function (v) { return v === null ? '' : v >= 0 ? 'pos' : 'neg'; };
     var ifDeep = function (v) { return v !== null && v < -0.05 ? 'neg' : ''; };
 
-    function peerCell(td, r) {
-      if (!r.peer) {
+    function peerCol(key, label) {
+      return col(key, label, function (r) {
+        var pr = r.kind === 'fund' ? peerFor(r.id, key) : null;
+        return pr ? -pr.top : null;
+      }, null, {
+        render: function (td, r) { peerCell(td, peerFor(r.id, key)); }
+      });
+    }
+
+    function peerCell(td, peer) {
+      if (!peer) {
         td.textContent = '—';
         return;
       }
       var box = document.createElement('span');
-      box.className = 'peer-cell q' + r.peer.quartile;
+      box.className = 'peer-cell q' + peer.quartile;
       var lb = document.createElement('span');
       lb.className = 'peer-lb';
-      lb.textContent = 'top ' + fmtPlain(r.peer.top, 0) + '%';
+      lb.textContent = 'top ' + fmtPlain(Math.max(1, peer.top), 0) + '%';
       var bar = document.createElement('span');
       bar.className = 'peer-bar';
       var fill = document.createElement('span');
-      fill.style.width = Math.max(2, 100 - r.peer.top) + '%';
+      fill.style.width = Math.max(2, 100 - peer.top) + '%';
       bar.appendChild(fill);
       box.appendChild(lb);
       box.appendChild(bar);
-      box.title =
-        'Entre os ' + fmtPlain(r.peer.top, 0) + '% melhores de ' +
-        (r.peer.n ? r.peer.n.toLocaleString('pt-BR') : '?') + ' fundos da classe ' +
-        r.peer.cls + ' — ' + r.peer.quartile + 'º quartil.';
+      box.title = peer.quartile + 'º quartil entre ' + (peer.n ? peer.n.toLocaleString('pt-BR') : '?') +
+        ' fundos da classe ' + peer.cls + '.';
       td.appendChild(box);
     }
 
@@ -2202,11 +2254,14 @@
           tone: bySign,
           title: 'Alfa de Jensen anualizado: o que sobra do retorno depois de descontar o CDI e o beta vezes o prêmio do Ibovespa.'
         }),
-        col('peer', 'Categoria', function (r) { return r.peer ? -r.peer.top : null; }, null, {
-          render: peerCell,
-          title: 'Posição do fundo na classe ANBIMA, pelos números da própria Economatica.'
-        }),
         col('days', 'Pregões', function (r) { return r.m.days; }, function (v) { return String(v); })
+      ],
+      categoria: [
+        col('cls', 'Classe', function (r) { return DATA.assets[r.id].cls || null; }, function (v) { return v || '—'; }),
+        peerCol('ret_1m', '1 mês'),
+        peerCol('ret_ytd', 'YTD'),
+        peerCol('ret_12m', '12 meses'),
+        peerCol('sharpe', 'Sharpe 1 ano')
       ],
       risco: [
         col('vol', 'Vol a.a.', function (r) { return r.m.vol; }, asPlainPct),
@@ -2219,11 +2274,18 @@
           tone: function (v) { return v === null ? '' : 'neg'; },
           title: 'Perda diária que só é superada em 5% dos pregões da janela.'
         }),
+        col('cvar95', 'CVaR 95%', function (r) { return r.m.cvar95; }, asPlainPct, {
+          tone: function (v) { return v === null ? '' : 'neg'; },
+          title: 'Perda média nos 5% piores pregões da janela.'
+        }),
         col('beta', 'Beta', function (r) { return r.m.beta; }, asTwo, {
           title: 'Sensibilidade ao Ibovespa, em retornos diários.'
         }),
         col('corr', 'Corr. IBOV', function (r) { return r.m.corr; }, asTwo, {
           title: 'Correlação com o Ibovespa, em retornos mensais.'
+        }),
+        col('te', 'Track. error', function (r) { return r.m.te; }, asPlainPct, {
+          title: 'Quanto o retorno diário do fundo se afasta do Ibovespa, anualizado.'
         }),
         col('under', 'Sub água', function (r) { return -r.m.under; },
           function (v) { return v === null ? '—' : -v + 'd'; }, {
@@ -2249,63 +2311,79 @@
         }),
         col('posm', 'Meses +', function (r) { return r.m.posM; }, asWhole, {
           title: 'Percentual de meses fechados no positivo dentro da janela.'
+        }),
+        col('roll', '12m > CDI', function (r) { return rollingVsCdi(r.id); }, asWhole, {
+          title: 'De todas as janelas móveis de 12 meses desde ago/2021 (ou desde a estreia do fundo), em quantas ele bateu o CDI. Não muda com o período escolhido.'
         })
       ]
     };
 
-    function currentCols() {
-      return [{ key: 'name', label: 'Fundo', num: false }].concat(COL_SETS[state.group]);
-    }
-
-    function sortValue(row, key) {
-      if (key === 'name') return row.name.toLowerCase();
-      var cols = COL_SETS[state.group];
-      for (var i = 0; i < cols.length; i++) {
-        if (cols[i].key === key) {
-          var v = cols[i].get(row);
-          return v === null || v === undefined || !isFinite(v) ? -Infinity : v;
-        }
+    /* Em quantas das janelas móveis de 252 pregões o ativo bateu o CDI. Usa o
+       histórico inteiro: dentro de 12 meses só caberia uma janela. */
+    var rollCache = {};
+    function rollingVsCdi(id) {
+      if (id === 'CDI') return null;
+      if (rollCache[id] !== undefined) return rollCache[id];
+      var a = DATA.assets[id];
+      var c = DATA.assets.CDI;
+      var cdi = {};
+      for (var i = 0; i < c.d.length; i++) cdi[c.d[i]] = c.v[i];
+      var wins = 0;
+      var total = 0;
+      for (var j = 252; j < a.d.length; j++) {
+        var c0 = cdi[a.d[j - 252]];
+        var c1 = cdi[a.d[j]];
+        if (c0 === undefined || c1 === undefined) continue;
+        total++;
+        if (a.v[j] / a.v[j - 252] > c1 / c0) wins++;
       }
-      return -Infinity;
+      rollCache[id] = total ? (wins / total) * 100 : null;
+      return rollCache[id];
     }
 
-    function drawTable(rows) {
-      var table = document.getElementById('metrics');
+    function sortValue(row, col) {
+      if (col.key === 'name') return row.name.toLowerCase();
+      var v = col.get(row);
+      if (typeof v === 'string') return v;
+      return v === null || v === undefined || !isFinite(v) ? -Infinity : v;
+    }
+
+    function drawTable(group, allRows) {
+      var rows = group === 'categoria'
+        ? allRows.filter(function (r) { return r.kind === 'fund'; })
+        : allRows;
+      var table = document.getElementById('tbl-' + group);
       var thead = table.querySelector('thead');
       var tbody = table.querySelector('tbody');
-      var emptyEl = document.getElementById('table-empty');
+      var emptyEl = document.getElementById('empty-' + group);
       thead.textContent = '';
       tbody.textContent = '';
 
-      if (!rows.length) {
-        table.hidden = true;
-        emptyEl.hidden = false;
-        return;
-      }
-      table.hidden = false;
-      emptyEl.hidden = true;
+      table.hidden = !rows.length;
+      emptyEl.hidden = !!rows.length;
+      if (!rows.length) return;
 
-      var cols = currentCols();
-      /* Trocar de grupo pode deixar a ordenação apontando para coluna que saiu. */
-      var keys = cols.map(function (c) { return c.key; });
-      if (keys.indexOf(state.sort.key) < 0) state.sort = { key: cols[1].key, dir: -1 };
+      var cols = [{ key: 'name', label: 'Fundo', num: false }].concat(COL_SETS[group]);
+      var sort = state.sorts[group] ||
+        (state.sorts[group] = { key: group === 'categoria' ? 'ret_12m' : cols[1].key, dir: -1 });
+      var sortCol = cols.filter(function (c) { return c.key === sort.key; })[0];
 
       var htr = document.createElement('tr');
       cols.forEach(function (c) {
         var th = document.createElement('th');
         th.textContent = c.label;
         if (c.title) th.title = c.title;
-        if (state.sort.key === c.key) {
-          th.setAttribute('aria-sort', state.sort.dir === 1 ? 'ascending' : 'descending');
+        if (sort.key === c.key) {
+          th.setAttribute('aria-sort', sort.dir === 1 ? 'ascending' : 'descending');
           var ar = document.createElement('span');
           ar.className = 'arrow';
-          ar.textContent = state.sort.dir === 1 ? ' ▲' : ' ▼';
+          ar.textContent = sort.dir === 1 ? ' ▲' : ' ▼';
           th.appendChild(ar);
         }
         th.tabIndex = 0;
         function doSort() {
-          if (state.sort.key === c.key) state.sort.dir *= -1;
-          else state.sort = { key: c.key, dir: c.num ? -1 : 1 };
+          if (sort.key === c.key) sort.dir *= -1;
+          else state.sorts[group] = { key: c.key, dir: c.num ? -1 : 1 };
           render();
         }
         th.addEventListener('click', doSort);
@@ -2320,10 +2398,10 @@
       thead.appendChild(htr);
 
       var sorted = rows.slice().sort(function (a, b) {
-        var va = sortValue(a, state.sort.key);
-        var vb = sortValue(b, state.sort.key);
-        if (va < vb) return -1 * state.sort.dir;
-        if (va > vb) return 1 * state.sort.dir;
+        var va = sortValue(a, sortCol);
+        var vb = sortValue(b, sortCol);
+        if (va < vb) return -1 * sort.dir;
+        if (va > vb) return 1 * sort.dir;
         return 0;
       });
 
@@ -2388,22 +2466,6 @@
         b.setAttribute('aria-pressed', String(state.period === p.id));
         b.addEventListener('click', function () {
           state.period = p.id;
-          render();
-        });
-        host.appendChild(b);
-      });
-    }
-
-    function buildGroups() {
-      var host = document.getElementById('metric-groups');
-      host.textContent = '';
-      GROUPS.forEach(function (g) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = g.label;
-        b.setAttribute('aria-pressed', String(state.group === g.id));
-        b.addEventListener('click', function () {
-          state.group = g.id;
           render();
         });
         host.appendChild(b);
@@ -2688,7 +2750,6 @@
       var rows = res.rows;
 
       buildPeriod();
-      buildGroups();
       buildBenches();
       buildSelected();
       updateSearchState();
@@ -2699,13 +2760,16 @@
       var w0 = calWindow(state.period);
       var range = fmtDate(CAL[w0.start]) + ' — ' + fmtDate(CAL[CAL.length - 1]);
       document.getElementById('chart-sub').textContent = 'Base 100 · ' + range;
-      document.getElementById('table-sub').textContent = periodLabel() + ' · ' + range;
+      ['retorno', 'risco', 'consistencia'].forEach(function (g) {
+        document.getElementById('sub-' + g).textContent = periodLabel() + ' · ' + range;
+      });
+      document.getElementById('sub-categoria').textContent = peerSubtitle(rows);
 
       drawLegend(rows);
       drawPerf(rows);
       drawScatter(rows);
       drawDD(rows);
-      drawTable(rows);
+      GROUPS.forEach(function (g) { drawTable(g, rows); });
     }
 
     document.getElementById('stamp-asof').textContent = fmtDate(DATA.asof);

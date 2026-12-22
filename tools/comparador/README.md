@@ -7,13 +7,14 @@ sobre a janela escolhida.
 
 ## O que a tabela mostra
 
-A tabela troca de conjunto de colunas em vez de empilhar vinte métricas:
+Quatro blocos, todos abertos (atrás de abas, passavam despercebidos):
 
-- **Retorno** — retorno da janela, CAGR, % do CDI, alfa contra o Ibovespa, posição na categoria e número de pregões.
-- **Risco** — volatilidade, drawdown máximo e corrente, VaR 95%, beta, correlação com o Ibovespa e a maior sequência de pregões abaixo do topo.
-- **Consistência** — Sharpe, Sortino, Calmar, Information Ratio, captura de alta e de baixa, e percentual de meses positivos.
+- **Retorno**: retorno da janela, CAGR, % do CDI, alfa contra o Ibovespa e pregões.
+- **Posição na categoria**: percentil na classe ANBIMA em 1 mês, YTD, 12 meses e Sharpe de 1 ano.
+- **Risco**: volatilidade, drawdown máximo e corrente, VaR e CVaR 95%, beta, correlação, tracking error e tempo abaixo do topo.
+- **Consistência**: Sharpe, Sortino, Calmar, Information Ratio, capturas, meses positivos e % das janelas móveis de 12 meses acima do CDI (histórico inteiro).
 
-Acima dela, o gráfico de risco × retorno posiciona cada ativo contra a linha do CDI.
+Acima deles, o gráfico de risco × retorno posiciona cada ativo contra a linha do CDI.
 
 ## Posição na categoria
 
@@ -27,10 +28,8 @@ O denominador é o total **filtrado** (`min_ret_12m=-99`), não o total cru: a
 contagem sem filtro inclui fundos sem a métrica e comprimiria todos os
 percentis. As classes vão de 3,3 mil (Ações) a 10,5 mil (Multimercados) fundos.
 
-A janela do artefato e a métrica do ranking falam do mesmo período: 30 dias lê
-`ret_1m`, YTD lê `ret_ytd`, 12 meses lê `ret_12m`. Em 5 anos a coluna fica
-vazia — a base não expõe filtro de 60 meses, e preencher com outra janela seria
-pior que não preencher.
+As janelas são as que a base publica, então o bloco não acompanha o seletor de
+período. Não há ranking de 5 anos: o `funds_screen` não expõe filtro de 60 meses.
 
 ## Convenções deduzidas da base
 
