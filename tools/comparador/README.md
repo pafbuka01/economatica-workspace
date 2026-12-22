@@ -7,7 +7,9 @@ sobre a janela escolhida.
 
 ## O que a tabela mostra
 
-Quatro blocos, todos abertos (atrás de abas, passavam despercebidos):
+Retorno e categoria são tabelas. Risco e consistência dividem um card com toggle:
+seis minigráficos de barras cada, um por métrica e cada um na própria escala, e a
+tabela completa no rodapé recolhível.
 
 - **Retorno**: retorno da janela, CAGR, % do CDI, alfa contra o Ibovespa e pregões.
 - **Posição na categoria**: percentil na classe ANBIMA em 1 mês, YTD, 12 meses e Sharpe de 1 ano.

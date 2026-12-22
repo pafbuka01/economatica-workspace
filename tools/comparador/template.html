@@ -906,6 +906,23 @@
     font-size: 13px;
   }
 
+  .rc-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+  .rc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 36px; padding: 6px 0 8px; }
+  @media (max-width: 960px) { .rc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .rc-grid { grid-template-columns: minmax(0, 1fr); } }
+  .rc-p h3 { margin: 0; font-size: 13px; font-weight: 600; }
+  .rc-p p { margin: 0 0 8px; font-size: 11.5px; color: var(--muted); }
+  .rc-row { display: grid; grid-template-columns: 104px minmax(0, 1fr) 52px; gap: 8px; align-items: center; height: 23px; font-size: 12px; }
+  .rc-row .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+  .rc-row .v { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .rc-row.bench .v { font-weight: 400; color: var(--ink-2); }
+  .rc-t { position: relative; height: 10px; }
+  .rc-t i { position: absolute; top: -7px; bottom: -6px; width: 1px; background: var(--axis); }
+  .rc-t b { position: absolute; top: 0; height: 10px; border-radius: 3px; }
+  .rc-row.bench b { opacity: .55; }
+  .rc-more summary { cursor: pointer; font-size: 12.5px; color: var(--ink-2); padding: 4px 0; }
+  .rc-more .table-scroll { margin-top: 12px; }
+
   /* ---------- notes ---------- */
 
   .notes {
@@ -1098,9 +1115,16 @@
 
   <section class="card">
     <div class="card-head">
-      <h2>Risco</h2>
-      <p id="sub-risco">—</p>
+      <div class="rc-left"><h2>Risco e consistência</h2>
+        <div class="segmented" id="rc-toggle" role="group" aria-label="Conjunto de métricas">
+          <button type="button" data-mode="risco">Risco</button>
+          <button type="button" data-mode="consistencia">Consistência</button>
+        </div></div>
+      <p id="rc-sub"></p>
     </div>
+    <div class="rc-grid" id="rc-grid"></div>
+    <details class="rc-more"><summary>Ver todos os números em tabela</summary>
+      <div id="rc-risco">
     <div class="table-scroll">
       <table id="tbl-risco">
         <thead></thead>
@@ -1108,13 +1132,8 @@
       </table>
     </div>
     <div class="empty" id="empty-risco" hidden>Selecione ao menos um fundo ou benchmark.</div>
-  </section>
-
-  <section class="card">
-    <div class="card-head">
-      <h2>Consistência</h2>
-      <p id="sub-consistencia">—</p>
-    </div>
+      </div>
+      <div id="rc-consistencia">
     <div class="table-scroll">
       <table id="tbl-consistencia">
         <thead></thead>
@@ -1122,6 +1141,8 @@
       </table>
     </div>
     <div class="empty" id="empty-consistencia" hidden>Selecione ao menos um fundo ou benchmark.</div>
+      </div>
+    </details>
   </section>
 
   <section class="card">
@@ -1234,6 +1255,7 @@
          seleção: tirar um fundo não pode repintar os que ficaram. */
       slots: {},
       benches: { IBOV: true, CDI: true },
+      panel: 'risco',
       sorts: {}
     };
 
@@ -1322,7 +1344,8 @@
     function fmtPlain(v, digits) {
       if (v === null || v === undefined || !isFinite(v)) return '—';
       var d = digits === undefined ? 1 : digits;
-      return v.toFixed(d).replace('.', ',');
+      /* Sem isto, -0,004 apareceria como "-0,00". */
+      return v.toFixed(d).replace(/^-(0(\.0+)?)$/, '$1').replace('.', ',');
     }
 
     /* ---------------- series & metrics ---------------- */
@@ -2197,8 +2220,6 @@
 
     /* ---------------- tabela ---------------- */
 
-    /* Vinte colunas não cabem numa tabela só. Cada bloco tem a sua, todas
-       abertas: atrás de abas, ninguém descobre que os outros existem. */
     var GROUPS = ['retorno', 'categoria', 'risco', 'consistencia'];
 
     function col(key, label, get, fmt, opts) {
@@ -2453,6 +2474,97 @@
         tbody.appendChild(tr);
       });
     }
+
+    /* ---------------- risco e consistência ---------------- */
+
+    /* Um gráfico por métrica, cada um na própria escala: %, dias e índices não
+       cabem num eixo só. As métricas fora daqui ficam na tabela do rodapé. */
+    var PANELS = {
+      risco: [
+        ['vol', 'Volatilidade', 'Menor é mais estável'],
+        ['maxdd', 'Drawdown máximo', 'A pior queda da janela'],
+        ['curdd', 'Drawdown atual', 'Distância até o topo no último pregão'],
+        ['cvar95', 'CVaR 95%', 'Média dos 5% piores dias'],
+        ['beta', 'Beta', '1,00 oscila como o Ibovespa'],
+        ['under', 'Tempo abaixo do topo', 'Maior sequência, em pregões']
+      ],
+      consistencia: [
+        ['sharpe', 'Sharpe', 'Maior é melhor'],
+        ['sortino', 'Sortino', 'Maior é melhor'],
+        ['calmar', 'Calmar', 'Maior é melhor'],
+        ['roll', '12 meses acima do CDI', '% das janelas móveis, histórico inteiro'],
+        ['upcap', 'Captura de alta', 'Maior é melhor'],
+        ['downcap', 'Captura de baixa', 'Menor é melhor']
+      ]
+    };
+
+    function node(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    }
+
+    function drawPanels(rows) {
+      var mode = state.panel;
+      document.querySelectorAll('#rc-toggle button').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+      });
+      document.getElementById('rc-risco').hidden = mode !== 'risco';
+      document.getElementById('rc-consistencia').hidden = mode !== 'consistencia';
+
+      var grid = document.getElementById('rc-grid');
+      grid.textContent = '';
+      if (!rows.length) {
+        grid.appendChild(node('div', 'empty', 'Selecione ao menos um fundo ou benchmark.'));
+        return;
+      }
+      PANELS[mode].forEach(function (d) {
+        var c = COL_SETS[mode].filter(function (x) { return x.key === d[0]; })[0];
+        var panel = node('div', 'rc-p');
+        panel.appendChild(node('h3', '', d[1]));
+        panel.appendChild(node('p', '', d[2]));
+
+        var vals = rows.map(function (r) {
+          var v = c.get(r);
+          if (v === null || !isFinite(v)) return null;
+          /* A coluna guarda o tempo negativo só para ordenar. */
+          return d[0] === 'under' ? -v : v;
+        });
+        var lo = Math.min.apply(null, vals.concat(0));
+        var hi = Math.max.apply(null, vals.concat(0));
+        var span = hi - lo || 1;
+
+        rows.forEach(function (r, k) {
+          var row = node('div', 'rc-row' + (r.kind === 'bench' ? ' bench' : ''));
+          var name = node('span', 'n', r.name);
+          name.title = r.name;
+          var track = node('span', 'rc-t');
+          var zero = node('i');
+          zero.style.left = (-lo / span) * 100 + '%';
+          track.appendChild(zero);
+          if (vals[k] !== null) {
+            var bar = node('b');
+            bar.style.left = ((Math.min(vals[k], 0) - lo) / span) * 100 + '%';
+            bar.style.width = (Math.abs(vals[k]) / span) * 100 + '%';
+            bar.style.background = r.color;
+            track.appendChild(bar);
+          }
+          row.appendChild(name);
+          row.appendChild(track);
+          row.appendChild(node('span', 'v', c.fmt(c.get(r))));
+          panel.appendChild(row);
+        });
+        grid.appendChild(panel);
+      });
+    }
+
+    document.querySelectorAll('#rc-toggle button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.panel = b.dataset.mode;
+        drawPanels(activeRows().rows);
+      });
+    });
 
     /* ---------------- controls ---------------- */
 
@@ -2760,8 +2872,8 @@
       var w0 = calWindow(state.period);
       var range = fmtDate(CAL[w0.start]) + ' — ' + fmtDate(CAL[CAL.length - 1]);
       document.getElementById('chart-sub').textContent = 'Base 100 · ' + range;
-      ['retorno', 'risco', 'consistencia'].forEach(function (g) {
-        document.getElementById('sub-' + g).textContent = periodLabel() + ' · ' + range;
+      ['sub-retorno', 'rc-sub'].forEach(function (id) {
+        document.getElementById(id).textContent = periodLabel() + ' · ' + range;
       });
       document.getElementById('sub-categoria').textContent = peerSubtitle(rows);
 
@@ -2770,6 +2882,7 @@
       drawScatter(rows);
       drawDD(rows);
       GROUPS.forEach(function (g) { drawTable(g, rows); });
+      drawPanels(rows);
     }
 
     document.getElementById('stamp-asof').textContent = fmtDate(DATA.asof);
